@@ -2,7 +2,7 @@
  * Programmes, levels and the course catalogue - the same ones the app uses
  * (ExcelGroup programCatalogue / program_levels.dart, backend utils/programmes.js).
  */
-export const API = (process.env.NEXT_PUBLIC_API_URL || "https://excel-academy-api-deic.onrender.com/api").replace(/\/$/, "");
+export const API = (process.env.NEXT_PUBLIC_API_URL || (typeof window === "undefined" ? "https://excel-academy-api-deic.onrender.com/api" : "/api")).replace(/\/$/, "");
 
 export type Programme = { code: string; name: string; logo?: string; /** Figma programme card artwork. */ art?: string; levels: string[] };
 
