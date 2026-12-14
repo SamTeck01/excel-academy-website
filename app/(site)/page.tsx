@@ -48,8 +48,8 @@ export default async function Page() {
       {/* Hero */}
       <section className="lp-hero">
         <div className="ds-container lp-hero__copy">
-          <WordReveal as="h1" className="lp-hero__title" text="Pass your professional exams with Nigeria's prize-winning tutors" />
-          <p className="lp-hero__sub">Video lectures, summary notes, past questions and timed mock exams for ICAN, ACCA, CITN and more, built to get you through your next diet.</p>
+          <WordReveal as="h1" className="lp-hero__title" text="Pass your professional exams with expert-led courses" />
+          <p className="lp-hero__sub">Online lessons, notes and mock exams for ICAN, ACCA, CIMA, CITN and more, designed to help you study well and pass with confidence.</p>
           <CtaLink href="/signup" className="pill pill--dark pill--lg">Get started</CtaLink>
         </div>
         <div className="lp-hero__media">
@@ -64,23 +64,23 @@ export default async function Page() {
       <section className="lp-why">
         <div className="ds-container lp-why__grid">
           <div className="lp-why__head">
-            <WordReveal className="lp-h2" text="Why learn with Excel Academy? More than just online courses" accentFrom={5} />
+            <WordReveal className="lp-h2" text="Why learn with Excel Academy? More than just online lectures" accentFrom={5} />
             <a href="/courses" className="pill pill--soft">Explore all courses</a>
           </div>
           <ul className="lp-why__list">
             {WHY.map(([icon, text]) => (
-              <li key={text} data-reveal><Icon name={icon} size={18} /> {text}</li>
+              <li key={text} data-reveal><span className="lp-dot" aria-hidden="true" /> {text}</li>
             ))}
           </ul>
         </div>
       </section>
 
       {/* Popular + promo + explore, inside one soft panel */}
-      <section className="ds-container">
-        <div className="lp-panel">
+      <section className="lp-pop">
+        <div className="ds-container lp-panel">
           <div className="lp-center">
             <WordReveal className="lp-h2" text="Our most popular courses" />
-            <p>Lectures, notes and past questions trusted by thousands of Nigerian students.</p>
+            <p>Structured preparation trusted by students across Nigeria.</p>
           </div>
           <div className="lp-cards">
             {popular.map((c) => <PhotoCard key={c.id} c={c} />)}
@@ -94,7 +94,7 @@ export default async function Page() {
             </div>
           </div>
 
-          <WordReveal className="lp-h3" text="Explore courses by exam" />
+          <WordReveal className="lp-h3" text="Prepare for your exam body fast" accentFrom={5} />
           <ExamCarousel exams={exams} />
         </div>
       </section>
@@ -104,7 +104,7 @@ export default async function Page() {
         <div className="ds-container">
           <div className="lp-center">
             <WordReveal className="lp-h2" text="Rated excellent by our students" />
-            <p>Rated <b>4.9/5</b> by students, praised for clear lectures, solved past questions and tutor support.</p>
+            <p>Rated 4.9/5 by students for content quality, flexibility and tutor support.</p>
           </div>
           <div className="lp-rev" data-reveal>
             <div className="lp-rev__score">
@@ -145,7 +145,7 @@ export default async function Page() {
         <Wave className="lp-end__wave" d="M-40 300 C 120 300, 200 150, 360 170 S 600 330, 760 300 S 1000 170, 1160 170 S 1380 240, 1500 160" />
         <div className="ds-container lp-center lp-end__copy">
           <WordReveal className="lp-h2" text="Start your journey" />
-          <p>Create a free account and start learning in minutes.</p>
+          <p>Study for your professional exams with flexible, expert-led online courses.</p>
           <CtaLink href="/signup" className="pill pill--light pill--lg">Get started</CtaLink>
         </div>
       </section>

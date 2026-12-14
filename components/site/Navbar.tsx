@@ -33,7 +33,7 @@ export function Navbar() {
 
   return (
     <>
-      <div className="promo">Video lectures, notes, past questions and mock exams for ICAN, ACCA &amp; CITN, all in one place 🔥</div>
+      <div className="promo">Video lectures, notes, past questions and mock exams for ICAN, ACCA &amp; CITN, all in one place</div>
       <header className={`nv${scrolled || open ? " is-scrolled" : ""}`}>
         <div className="ds-container nv__inner">
           <a href="/" className="nv__logo" aria-label="Excel Academy home">

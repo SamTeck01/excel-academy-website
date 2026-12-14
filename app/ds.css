@@ -12,17 +12,17 @@
   --primary-tint: #ffeadb;
   --primary-tint-2: #ffd3b0;
 
-  --ink: #2a1709;
-  --ink-2: #5b4738;
+  --ink: #2a1608;
+  --ink-2: #6e5a4b;
   --muted: #8a776a;
   --border: #ebe2d6;
   --border-strong: #d8cec3;
 
   --bg: #ffffff;
-  --bg-page: #f4efe6;
+  --bg-page: #f7f3ec;
   --bg-alt: #ece5da;
-  --dark: #2a1709;
-  --dark-2: #3a2416;
+  --dark: #3b1d08;
+  --dark-2: #4a260c;
   --on-dark: #f5efe8;
   --on-dark-muted: #b8ada2;
 
@@ -49,9 +49,9 @@
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --nav-h: 76px;
-  --soft: #ffc196;
-  --soft-2: #ffe1c9;
-  --paper: #faf7f2;
+  --soft: #ffc79c;
+  --soft-2: #ffe9d8;
+  --paper: #f7f3ec;
 }
 
 /* ---------- Base ---------- */
