@@ -77,63 +77,84 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     );
   }
 
-  const percent = all.length ? Math.round((all.filter((m) => done.has(m._id)).length / all.length) * 100) : 0;
+  const doneCount = all.filter((m) => done.has(m._id)).length;
+  const percent = all.length ? Math.round((doneCount / all.length) * 100) : 0;
+  const section = course.lessons.find((l) => l.modules.some((m) => m._id === current?._id));
+  const isDone = !!current && done.has(current._id);
 
   return (
-    <main className="lms">
-      <div className="lms__player">
-        <p className="crumb"><a href="/dashboard">← My learning</a></p>
-        <h1>{course.title}</h1>
-        {current && (
-          <>
-            <video
-              key={current._id}
-              ref={video}
-              src={current.firebase_id}
-              controls
-              playsInline
-              preload="metadata"
-              controlsList="nodownload"
-              onContextMenu={(e) => e.preventDefault()}
-              onEnded={() => { markDone(current); go(1); }}
-              onTimeUpdate={(e) => {
-                const v = e.currentTarget;
-                if (v.duration && v.currentTime / v.duration > 0.9) markDone(current);
-              }}
-            />
-            <div className="lms__bar">
-              <h2>{current.module_name}</h2>
-              <div>
-                <button className="btn btn--ghost" disabled={idx <= 0} onClick={() => go(-1)}>Previous</button>
-                <button className="btn btn--primary" disabled={idx >= playable.length - 1} onClick={() => go(1)}>Next lesson</button>
-              </div>
-            </div>
-          </>
-        )}
-        <p className="lms__progress"><span style={{ width: `${percent}%` }} /> {percent}% complete</p>
-        <p className="lms__mock">Ready to test yourself? <a href={`/dashboard/mock-exams/${params.id}`}>Take this course's mock exam</a>.</p>
-      </div>
+    <main className="lp2">
+      <header className="lp2__top">
+        <a href="/dashboard/courses" className="lp2__back"><Icon name="left" size={16} /> My courses</a>
+        <span className="lp2__course">{course.title}</span>
+        <span className="lp2__prog" aria-label={`${percent}% complete`}><span><i style={{ width: `${percent}%` }} /></span>{percent}%</span>
+        <button className="lp2__next" disabled={idx >= playable.length - 1} onClick={() => go(1)}>Next lesson <Icon name="right" size={16} /></button>
+      </header>
 
-      <aside className={`lms__contents${menuOpen ? " is-open" : ""}`}>
-        <button className="lms__toggle" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Hide" : "Show"} course contents</button>
-        {course.lessons.map((l, i) => (
-          <details key={l._id || i} open={l.modules.some((m) => m._id === current?._id)}>
-            <summary>{l.lesson_name || `Section ${i + 1}`}</summary>
-            <ul>
-              {l.modules.map((m) => (
-                <li key={m._id}>
-                  <button
-                    className={m._id === current?._id ? "is-current" : undefined}
-                    disabled={!m.firebase_id}
-                    onClick={() => { setCurrent(m); setMenuOpen(false); }}>
-                    <Icon name={done.has(m._id) ? "done" : m.firebase_id ? "play" : "file"} size={16} className={done.has(m._id) ? "is-done-icon" : undefined} /> {m.module_name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))}
-      </aside>
+      <div className="lp2__body">
+        <div className="lp2__main">
+          {current && (
+            <>
+              <video
+                key={current._id}
+                ref={video}
+                className="lp2__video"
+                src={current.firebase_id}
+                controls
+                playsInline
+                preload="metadata"
+                controlsList="nodownload"
+                onContextMenu={(e) => e.preventDefault()}
+                onEnded={() => { markDone(current); go(1); }}
+                onTimeUpdate={(e) => {
+                  const v = e.currentTarget;
+                  if (v.duration && v.currentTime / v.duration > 0.9) markDone(current);
+                }}
+              />
+              <div className="lp2__head">
+                <div>
+                  {section && <span className="lp2__eyebrow">{section.lesson_name} · Lesson {idx + 1} of {playable.length}</span>}
+                  <h1>{current.module_name}</h1>
+                </div>
+                <button className={`lp2__done${isDone ? " is-done" : ""}`} onClick={() => markDone(current)} disabled={isDone}>
+                  <Icon name="tick" size={16} /> {isDone ? "Completed" : "Mark as complete"}
+                </button>
+              </div>
+              <div className="lp2__nav">
+                <button className="pill pill--line" disabled={idx <= 0} onClick={() => go(-1)}><Icon name="left" size={14} /> Previous</button>
+                <button className="pill pill--dark" disabled={idx >= playable.length - 1} onClick={() => go(1)}>Next lesson <Icon name="right" size={14} /></button>
+              </div>
+            </>
+          )}
+          <a className="lp2__mock" href={`/dashboard/mock-exams/${params.id}`}>
+            <span><Icon name="exam" size={20} /></span>
+            <span><strong>Ready to test yourself?</strong><small>Take this course&apos;s timed mock exam.</small></span>
+            <Icon name="arrow" size={18} />
+          </a>
+        </div>
+
+        <aside className={`lp2__side${menuOpen ? " is-open" : ""}`} aria-label="Course content">
+          <button className="lp2__sidehead" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>
+            <span>Course content</span><small>{doneCount} of {all.length} done</small><Icon name="down" size={16} />
+          </button>
+          <div className="lp2__list">
+            {course.lessons.map((l, i) => (
+              <details key={l._id || i} open={l.modules.some((m) => m._id === current?._id)}>
+                <summary>{l.lesson_name || `Section ${i + 1}`}<small>{l.modules.filter((m) => done.has(m._id)).length}/{l.modules.length}</small></summary>
+                {l.modules.map((m) => {
+                  const st = done.has(m._id) ? "done" : m._id === current?._id ? "now" : "todo";
+                  return (
+                    <button key={m._id} className={`lp2__item is-${st}`} disabled={!m.firebase_id} onClick={() => { setCurrent(m); setMenuOpen(false); }}>
+                      <span className="lp2__dot"><Icon name={st === "done" ? "tick" : m.firebase_id ? "play" : "file"} size={12} /></span>
+                      <span>{m.module_name}</span>
+                    </button>
+                  );
+                })}
+              </details>
+            ))}
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }
