@@ -144,7 +144,7 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 1023px) {
   .lp-why__grid, .lp-faq__grid { grid-template-columns: 1fr; }
-  .lp-cards { grid-template-columns: 1fr 1fr; }
+  .lp-cards { gap: 14px; }
   .xc { grid-auto-columns: calc((100% - 16px) / 2); }
   .lp-rev { grid-template-columns: 1fr; gap: 20px; }
   .lp-rev__score { padding-right: 0; }
@@ -164,4 +164,4 @@
 .lp-rev__stars i, .lp-rev__mini i { background: none; color: var(--dark); }
 .lp-rev__mini i { color: #f58634; }
 .lp-end { padding-bottom: clamp(140px, 14vw, 200px); }
-@media (max-width:767px){.lp-end__wave{top:40%;height:45%}}
+@media (max-width:767px){.lp-end{padding-bottom:110px}.lp-end__wave{top:auto;bottom:0;height:140px}.lp-hero__wave{top:-25%;height:70%}}

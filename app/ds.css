@@ -209,9 +209,9 @@ h1, h2, h3, h4, .ds-display { font-family: var(--font); color: var(--ink); margi
 .nv__menu-btn { display: none; }
 
 /* Courses mega menu */
-.nv__mega-wrap { position: relative; }
+.nv__mega-wrap { position: static; }
 .nv__mega {
-  position: absolute; top: calc(100% + 14px); left: -24px; width: min(880px, 92vw); padding: 20px;
+  position: absolute; top: calc(100% + 18px); left: 50%; margin-left: calc(min(880px, 100vw - 32px) / -2); width: min(880px, calc(100vw - 32px)); padding: 20px;
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--sh-lg);
   display: grid; grid-template-columns: repeat(2, 1fr) 240px; gap: 4px 16px; align-items: start;
   opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 150ms var(--ease), transform 240ms var(--ease), visibility 150ms;
