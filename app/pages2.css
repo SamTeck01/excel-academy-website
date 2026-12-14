@@ -133,7 +133,7 @@
   .xb-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
   .xb-badge { left: 12px; }
 }
-@media (max-width: 480px) { .xb-grid { gap: 10px; } .xb-grid .pcard { padding: 6px 6px 14px; } .xb-grid .pcard .cc__title { font-size: 13px; } .xb-grid .pcard__title { font-size: 13.5px; margin-inline: 4px; } .xb-grid .xb-meta, .xb-grid .pcard__price { margin-inline: 4px; } .xb-grid .pcard .pill { margin-inline: 4px; padding: 0 10px; } .xb-grid .pcard__tag { display: none; } }
+@media (max-width: 480px) { .xb-grid { gap: 10px; } .xb-grid .pcard { padding: 6px 6px 14px; } .xb-grid .pcard .cc__title { font-size: 13px; } .xb-grid .pcard__title { font-size: 13.5px; margin-inline: 4px; } .xb-grid .xb-meta, .xb-grid .pcard__price { margin-inline: 4px; } .xb-grid .pcard .pill { margin-inline: 4px; padding: 0 10px; } .xb-grid .pcard__tag, .xb-grid .cc__mark { display: none; } }
 
 /* Lesson player */
 .lp2 { display: grid; gap: 16px; padding: 16px clamp(12px, 2vw, 24px) 48px; }
