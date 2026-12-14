@@ -7,7 +7,7 @@ export type Review = { uid: string; name?: string; rating: number; comment?: str
 
 const WHATSAPP = "2348094579949";
 
-/** Figma tabs under "Course includes": View course details | Reviews | Q&A. */
+/** Figma tabs under "Course includes": Curriculum | Reviews | Q&A. */
 export function CourseTabs({ lessons, reviews, title }: { lessons: Lesson[]; reviews: Review[]; title: string }) {
   const [tab, setTab] = useState<"details" | "reviews" | "qa">("details");
   const [open, setOpen] = useState<number>(0);
@@ -15,7 +15,7 @@ export function CourseTabs({ lessons, reviews, title }: { lessons: Lesson[]; rev
   return (
     <div className="ctabs">
       <div className="ctabs__bar" role="tablist">
-        {([["details", "View course details"], ["reviews", "Reviews"], ["qa", "Q&A"]] as const).map(([k, label]) => (
+        {([["details", "Curriculum"], ["reviews", "Reviews"], ["qa", "Q&A"]] as const).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "is-active" : undefined} onClick={() => setTab(k)}>
             {label}
           </button>

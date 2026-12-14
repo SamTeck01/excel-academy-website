@@ -2,6 +2,7 @@ import { API, type Course, levelKey, levelLabel, naira, packageOf, programmeOf, 
 import { BuyButtons } from "@/components/BuyBox";
 import { CourseTabs, type Lesson, type Review } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
+import { CourseImage } from "@/components/site/CourseCard";
 
 export type Detail = Course & { lessons: Lesson[] };
 
@@ -27,67 +28,63 @@ export function CourseDetail({ c, reviews, inApp }: { c: Detail; reviews: Review
   const oldPrice = !c.isFree && Number(c.cancelPrice) > Number(c.price) ? Number(c.cancelPrice) : 0;
   const paragraphs = (c.description || "").split(/\n{1,}/).map((s) => s.trim()).filter(Boolean);
 
+  const includes: [Parameters<typeof Icon>[0]["name"], string][] = [
+    ["play", `${videos} video lessons`],
+    ["file", "Detailed study notes"],
+    ["note", "Exam-standard questions with explanations"],
+    ["library", "Solved past questions on each topic"],
+    ["chart", "Past questions trend"],
+  ];
+
   return (
-    <main className="cd">
-      <div className={inApp ? undefined : "container"}>
-        <div className="cd__head">
-          {inApp ? <h1><a href="/dashboard/explore" className="crumb">← Explore</a></h1> : <h1>Course details</h1>}
-          <BuyButtons course={c} />
+    <main className={`cd2${inApp ? " cd2--app" : ""}`}>
+      <section className={inApp ? "cd2__hero cd2__hero--app" : "lp-hero cd2__hero"}>
+        <div className={inApp ? "cd2__wrap" : "ds-container cd2__wrap"}>
+          <nav className="crumbs" aria-label="Breadcrumb">
+            {inApp ? <a href="/dashboard/explore">Explore</a> : <><a href="/courses">Courses</a><Icon name="right" size={14} /><a href={`/courses/${prog.toLowerCase()}`}>{progLabel}</a></>}
+            {c.level && <><Icon name="right" size={14} /><span>{levelLabel(levelKey(c.level))}</span></>}
+          </nav>
+          <span className="cd2__pkg">{packageOf(c.title)}</span>
+          <h1 className="cd2__title">{c.title}</h1>
+          <p className="cd2__meta">
+            <span><Icon name="play" size={16} /> {videos} lessons</span>
+            {c.reviewCount > 0 && <span><Icon name="star" size={16} /> {Number(c.rating).toFixed(1)} ({c.reviewCount} review{c.reviewCount === 1 ? "" : "s"})</span>}
+            <span><Icon name="user" size={16} /> {tutor}</span>
+          </p>
         </div>
+      </section>
 
-        <section className="cd__card">
-          <div className="cd__info">
-            <img className="cd__thumb" src={thumb(c)} alt="" />
-            <p className="cd__crumb">
-              <a href={inApp ? "/dashboard/explore" : `/courses/${prog.toLowerCase()}`}>{progLabel}</a>
-              {c.level ? ` / ${levelLabel(levelKey(c.level))}` : ""}
-              <span className="cd__pkg">{packageOf(c.title)}</span>
-            </p>
-            <h2 className="cd__title">{c.title}</h2>
-            <p className="cd__stats">
-              {videos} lessons
-              {c.reviewCount ? ` · ★ ${Number(c.rating).toFixed(1)} from ${c.reviewCount} review${c.reviewCount === 1 ? "" : "s"}` : ""}
-            </p>
-            <div className="cd__prices">
-              {oldPrice > 0 && <s className="cd__old">{naira(oldPrice)}</s>}
-              <span className="cd__price">{c.isFree ? "Free" : naira(c.price)}</span>
-            </div>
-          </div>
-          <div className="cd__video">
-            <img src="/img/figma/course-video.webp" alt="" />
-            <span className="cd__play" aria-hidden="true">
-              <svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" strokeWidth="2.5" /><path d="M20 16l12 8-12 8z" fill="#fff" /></svg>
-            </span>
-          </div>
-        </section>
-
-        <div className="cd__body">
-          <div className="cd__main">
-            <h2>Course description</h2>
-            {paragraphs.length ? (
-              paragraphs.map((p, i) => <p key={i}>{p}</p>)
-            ) : (
+      <div className={inApp ? "cd2__wrap cd2__grid" : "ds-container cd2__grid"}>
+        <div className="cd2__main">
+          <section className="cd2__card">
+            <h2>What&apos;s included</h2>
+            <ul className="cd2__inc">{includes.map(([i, t]) => <li key={t}><span><Icon name={i} size={18} /></span>{t}</li>)}</ul>
+          </section>
+          <section className="cd2__card">
+            <h2>About this course</h2>
+            {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : (
               <>
-                <p>The lessons in this course are designed for {prog === "PD" ? "professionals" : `${c.level ? levelLabel(levelKey(c.level)).toLowerCase() + " " : ""}"${progLabel}" students`} preparing for their examinations.</p>
-                <p>To get the most from this course, watch the pre-recorded video lectures in order. The study notes, standard questions and answers and past question trends are there to broaden your understanding.</p>
+                <p>The lessons in this course are designed for {prog === "PD" ? "professionals" : `${c.level ? levelLabel(levelKey(c.level)) + " " : ""}${progLabel} students`} preparing for their examinations.</p>
+                <p>To get the most from this course, watch the video lectures in order. The study notes, standard questions and answers and past question trends are there to broaden your understanding.</p>
               </>
             )}
-            <p className="cd__tutor"><strong>Tutor:</strong> {tutor}</p>
-          </div>
-
-          <aside className="cd__side">
-            <h2>Course includes</h2>
-            <ul className="cd__includes">
-              <li><span><Icon name="play" /></span>{videos} Lessons</li>
-              <li><span><Icon name="file" /></span>Detailed notes</li>
-              <li><span><Icon name="note" /></span>Exam-standard questions and detailed explanations</li>
-              <li><span><Icon name="library" /></span>Solved past questions on each topic</li>
-              <li><span><Icon name="chart" /></span>Past questions trend</li>
-            </ul>
+          </section>
+          <section className="cd2__card">
             <CourseTabs lessons={lessons} reviews={reviews} title={c.title} />
-            <div className="cd__side-buy"><BuyButtons course={c} /></div>
-          </aside>
+          </section>
         </div>
+
+        <aside className="cd2__buy">
+          <div className="cd2__buycard">
+            <div className="cd2__img"><CourseImage c={c} /></div>
+            <div className="cd2__price">
+              <strong>{c.isFree ? "Free" : naira(c.price)}</strong>
+              {oldPrice > 0 && <s>{naira(oldPrice)}</s>}
+            </div>
+            <BuyButtons course={c} />
+            <p className="cd2__fine"><Icon name="secure" size={14} /> Secure payment with Paystack. Works on the website and the app.</p>
+          </div>
+        </aside>
       </div>
     </main>
   );
