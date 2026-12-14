@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const ROOT = "excelacademyonline.com";
 const SITE = `https://${ROOT}`;
 const DASH = `https://dashboard.${ROOT}`;
-const APP_PATHS = /^\/(dashboard|learn|login|signup)(\/|$)/;
+const APP_PATHS = /^\/(dashboard|learn|login|signup|delete-account)(\/|$)/;
 
 /** Keeps students on the dashboard address and visitors on the website. Other hosts serve everything. */
 export function middleware(req: NextRequest) {
