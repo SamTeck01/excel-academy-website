@@ -11,7 +11,7 @@
 .pill:active { transform: scale(0.98); }
 .pill--lg { height: 50px; padding: 0 28px; font-size: 16px; }
 .pill--dark { background: var(--dark); color: #fff; }
-.pill--dark:hover { background: #452a17; }
+.pill--dark:hover { background: #2c2c36; }
 .pill--soft { background: var(--soft); color: var(--ink); }
 .pill--soft:hover { background: #ffad75; }
 .pill--line { border-color: var(--ink); color: var(--ink); background: transparent; height: 34px; padding: 0 14px; font-size: 13px; }
@@ -20,9 +20,9 @@
 .pill--light:hover { background: var(--soft-2); }
 
 /* Word reveal */
-.wr--armed { background: linear-gradient(90deg, var(--ink) 0 45%, #d9c9b9 55% 100%); background-size: 240% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1.6s cubic-bezier(.3,.6,.2,1); }
+.wr--armed { background: linear-gradient(90deg, var(--ink) 0 45%, #cfcfd4 55% 100%); background-size: 240% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1.6s cubic-bezier(.3,.6,.2,1); }
 .wr--armed.wr--in { background-position: 0 0; }
-.wr__w--accent { color: #a8927f; }
+.wr__w--accent { color: #8e8e98; }
 
 /* Shared headings */
 .lp { background: var(--bg-page); }
@@ -125,7 +125,7 @@
 .lp-faq__grid > div:first-child { display: grid; gap: 14px; align-content: start; }
 .lp-faq__grid > div:first-child p { margin: 0; color: var(--ink-2); max-width: 380px; }
 .lp-faq .faq2 { border-top: 0; }
-.lp-faq .faq2__item { border-bottom: 1px solid #e6dacd; }
+.lp-faq .faq2__item { border-bottom: 1px solid #e4e1dc; }
 .lp-faq .faq2__q { padding: 16px 0; font-size: 15px; font-weight: 400; }
 .lp-faq .faq2__icon { border: 0; background: none; width: 24px; height: 24px; }
 .lp-faq .faq2__item.is-open .faq2__icon { background: none; transform: rotate(45deg); }
@@ -135,8 +135,8 @@
 .lp-end { position: relative; background: var(--dark); color: #fff; padding: clamp(80px, 9vw, 120px) 0 clamp(120px, 14vw, 180px); overflow: hidden; }
 .lp-end__copy { position: relative; z-index: 2; gap: 14px; }
 .lp-end .lp-h2 { color: #fff; font-size: clamp(40px, 5vw, 56px); }
-.lp-end .wr--armed { background-image: linear-gradient(90deg, #fff 0 45%, #6b4a33 55% 100%); }
-.lp-end p { color: #d9c3b1; }
+.lp-end .wr--armed { background-image: linear-gradient(90deg, #fff 0 45%, #4a4a55 55% 100%); }
+.lp-end p { color: #b4b4bc; }
 .lp-end .wave { color: #f58634; }
 .lp-end__wave { left: 0; width: 100%; height: 100%; top: 18%; z-index: 1; }
 .lp + .ft, .lp ~ .ft { padding-top: 24px; }

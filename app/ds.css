@@ -12,19 +12,19 @@
   --primary-tint: #ffeadb;
   --primary-tint-2: #ffd3b0;
 
-  --ink: #2a1608;
-  --ink-2: #6e5a4b;
-  --muted: #8a776a;
-  --border: #ebe2d6;
+  --ink: #16161d;
+  --ink-2: #5c5c66;
+  --muted: #6b6b76;
+  --border: #e6e4df;
   --border-strong: #d8cec3;
 
   --bg: #ffffff;
   --bg-page: #f7f3ec;
   --bg-alt: #ece5da;
-  --dark: #3b1d08;
-  --dark-2: #4a260c;
+  --dark: #16161d;
+  --dark-2: #24242d;
   --on-dark: #f5efe8;
-  --on-dark-muted: #b8ada2;
+  --on-dark-muted: #a3a3ad;
 
   --success: #1e9e5a;
   --success-bg: #e7f6ee;
