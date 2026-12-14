@@ -34,7 +34,7 @@ export function DeleteAccount() {
         ) : (
           <>
             <p>This permanently deletes your Excel Academy account (website and app) and cannot be undone.</p>
-            <ul style={{ color: "var(--muted)", margin: "0 0 20px", paddingLeft: 18, lineHeight: 1.6 }}>
+            <ul style={{ color: "var(--muted)", margin: "0 0 20px", paddingLeft: 20, lineHeight: 1.6, listStyle: "disc" }}>
               <li>Deleted: your login, profile, photo, course access and progress, and notifications.</li>
               <li>Kept: payment records, which the law requires us to keep.</li>
             </ul>
