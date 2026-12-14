@@ -9,20 +9,20 @@
   --primary-hover: #ee7726;
   --primary-pressed: #d9661a;
   --primary-text: #b85514;
-  --primary-tint: #fff3ea;
-  --primary-tint-2: #ffe2cc;
+  --primary-tint: #ffeadb;
+  --primary-tint-2: #ffd3b0;
 
-  --ink: #1c1814;
-  --ink-2: #4a423b;
-  --muted: #7d7369;
-  --border: #ece5dd;
+  --ink: #2a1709;
+  --ink-2: #5b4738;
+  --muted: #8a776a;
+  --border: #ebe2d6;
   --border-strong: #d8cec3;
 
   --bg: #ffffff;
-  --bg-page: #fbf8f4;
-  --bg-alt: #f5efe8;
-  --dark: #1f1a16;
-  --dark-2: #2a2420;
+  --bg-page: #f4efe6;
+  --bg-alt: #ece5da;
+  --dark: #2a1709;
+  --dark-2: #3a2416;
   --on-dark: #f5efe8;
   --on-dark-muted: #b8ada2;
 
@@ -48,7 +48,10 @@
   --ring: 0 0 0 3px var(--primary-tint-2);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --nav-h: 72px;
+  --nav-h: 76px;
+  --soft: #ffc196;
+  --soft-2: #ffe1c9;
+  --paper: #faf7f2;
 }
 
 /* ---------- Base ---------- */
@@ -181,14 +184,14 @@ h1, h2, h3, h4, .ds-display { font-family: var(--font); color: var(--ink); margi
    ========================================================================== */
 .nv {
   position: sticky; top: 0; z-index: 50; height: var(--nav-h);
-  background: rgba(251, 248, 244, 0.86); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  background: rgba(255, 239, 225, 0.6); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid transparent; transition: border-color 240ms var(--ease), background 240ms var(--ease);
 }
 .nv.is-scrolled { border-bottom-color: var(--border); background: rgba(255, 255, 255, 0.92); }
-.nv__inner { height: 100%; display: flex; align-items: center; gap: 32px; }
+.nv__inner { position: relative; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .nv__logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; flex-shrink: 0; }
 .nv__logo img { width: 44px; height: auto; }
-.nv__links { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.nv__links { display: flex; align-items: center; gap: 4px; position: absolute; left: 50%; translate: -50% 0; }
 .nv__link {
   position: relative; padding: 8px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--ink-2); text-decoration: none;
   background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
@@ -269,3 +272,15 @@ h1, h2, h3, h4, .ds-display { font-family: var(--font); color: var(--ink); margi
   .ft__brand { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) { .ft__top { grid-template-columns: 1fr; } }
+
+/* Promo strip + pill CTA (reference: dark strip over a light nav) */
+.promo { background: var(--dark); color: #fff; text-align: center; font-size: 14px; font-weight: 500; padding: 10px 16px; line-height: 1.4; }
+.nv__pill {
+  display: inline-flex; align-items: center; height: 42px; padding: 0 20px; border-radius: var(--r-pill); background: var(--soft); color: var(--ink);
+  font-weight: 600; font-size: 15px; text-decoration: none; transition: background 150ms var(--ease), transform 150ms var(--ease);
+}
+.nv__pill:hover { background: #ffad75; }
+.nv__link::after { display: none; }
+.nv__link.is-active, .nv__link:hover { color: var(--ink); background: rgba(255, 255, 255, 0.55); }
+.nv__link { color: var(--ink); font-weight: 500; }
+@media (max-width: 767px) { .promo { font-size: 12.5px; padding: 8px 12px; } }

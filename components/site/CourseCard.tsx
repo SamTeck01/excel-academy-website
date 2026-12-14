@@ -81,3 +81,21 @@ export function CourseCard({ c }: { c: Course }) {
     </article>
   );
 }
+
+/** Landing-page card (reference style): photo with a tag, title, price, outlined pill. */
+export function PhotoCard({ c }: { c: Course }) {
+  const { owned } = useStore();
+  const mine = owned.has(c.id) || c.owned;
+  const href = mine ? `/learn/${c.id}` : `/course/${c.id}`;
+  return (
+    <article className="pcard" data-reveal>
+      <a href={href} className="pcard__img" aria-label={c.title}>
+        <CourseImage c={c} />
+        <span className="pcard__tag">{/revision/i.test(c.title) ? "Revision package" : "Full package"}</span>
+      </a>
+      <h3 className="pcard__title"><a href={href}>{c.title}</a></h3>
+      <p className="pcard__price tabular">{c.isFree ? "Free" : naira(c.price)}</p>
+      <a href={href} className="pill pill--line">{mine ? "Continue learning" : "View course"}</a>
+    </article>
+  );
+}

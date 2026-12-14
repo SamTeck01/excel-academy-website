@@ -33,6 +33,7 @@ export function Navbar() {
 
   return (
     <>
+      <div className="promo">Video lectures, notes, past questions and mock exams for ICAN, ACCA &amp; CITN, all in one place 🔥</div>
       <header className={`nv${scrolled || open ? " is-scrolled" : ""}`}>
         <div className="ds-container nv__inner">
           <a href="/" className="nv__logo" aria-label="Excel Academy home">
@@ -73,13 +74,11 @@ export function Navbar() {
           <div className="nv__actions">
             {cartBtn}
             {student ? (
-              <a href={dashUrl("/dashboard")} className="ds-btn ds-btn--dark ds-btn--sm nv__desk">
-                My dashboard <Icon name="arrow" size={16} className="ds-nudge" />
-              </a>
+              <a href={dashUrl("/dashboard")} className="nv__pill nv__desk">My dashboard</a>
             ) : (
               <>
-                <button type="button" className="nv__login nv__desk" onClick={() => requireLogin()}>Log in</button>
-                <a href="/signup" className="ds-btn ds-btn--primary ds-btn--sm nv__desk">Get started</a>
+                <button type="button" className="nv__login nv__desk" onClick={() => requireLogin()}>Sign in</button>
+                <a href="/signup" className="nv__pill nv__desk">Get started</a>
               </>
             )}
             <button type="button" className="ds-icon-btn nv__menu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>

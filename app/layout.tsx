@@ -8,6 +8,7 @@ import "./figma.css";
 import "./portal.css";
 import "./ds.css";
 import "./site.css";
+import "./home.css";
 import { StoreProvider } from "@/lib/client";
 import { AuthDialog, CartDrawer } from "@/components/Shell";
 
