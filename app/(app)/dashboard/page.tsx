@@ -3,37 +3,43 @@ import { useMemo } from "react";
 import { useStore } from "@/lib/client";
 import { useApi, useMyCourses, useNotifications } from "@/lib/useApi";
 import { type Course, naira, programmeOf, thumb } from "@/lib/catalogue";
-import { Empty, ErrorBox, MyCourseCard, Progress, Skeleton } from "@/components/app/ui";
+import { Empty, ErrorBox, Progress, Skeleton } from "@/components/app/ui";
+import { Icon } from "@/components/Icon";
+import type { ExamSummary } from "./mock-exams/page";
 
 const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
-const ago = (iso: string) => {
+const ago = (iso?: string | null) => {
+  if (!iso) return "";
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   if (m < 60) return `${Math.max(1, m)}m ago`;
   if (m < 1440) return `${Math.round(m / 60)}h ago`;
+  if (m < 2880) return "Yesterday";
   return new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short" });
 };
+const pctOf = (c: { progress?: { percentage?: number } }) => Math.round(c.progress?.percentage || 0);
 
-/** The student's home: continue learning, stats, courses, picks for them, news. */
+/** The student's home: progress at a glance, continue learning, mocks, courses, picks and updates. Real data only. */
 export default function DashboardHome() {
   const { user } = useStore();
   const mine = useMyCourses();
   const notes = useNotifications();
+  const mocks = useApi<ExamSummary[]>("/mock-exams", (b) => b.data || []);
   const stats = useApi<{ totalPoints: number; rank: number | null }>("/quiz/me", (b) => b.data || { totalPoints: 0, rank: null });
   const bonus = useApi<number>("/payment/bonus", (b) => Number(b.data?.balance) || 0);
   const catalogue = useApi<Course[]>("/all-courses", (b) => ((b.AllCourses || []) as Course[]).filter((c) => Number((c as { status?: number }).status ?? 1) === 1));
 
   const courses = mine.data || [];
   const current = useMemo(() => {
-    const going = courses.filter((c) => (c.progress?.percentage || 0) < 100);
-    return [...going].sort((a, b) => (b.progress?.percentage || 0) - (a.progress?.percentage || 0))[0] || courses[0];
+    const going = courses.filter((c) => pctOf(c) < 100);
+    return [...going].sort((a, b) => pctOf(b) - pctOf(a))[0] || courses[0];
   }, [courses]);
   const lessonsDone = courses.reduce((n, c) => n + (c.progress?.lessons_completed || 0), 0);
-  const completed = courses.filter((c) => (c.progress?.percentage || 0) >= 100).length;
+  const avg = courses.length ? Math.round(courses.reduce((n, c) => n + pctOf(c), 0) / courses.length) : 0;
+  const tried = (mocks.data || []).filter((m) => m.attempts > 0 || m.inProgress).sort((a, b) => Date.parse(b.lastAt || "0") - Date.parse(a.lastAt || "0"));
 
-  // Picks: unowned courses from the programmes they study (or popular ones).
   const picks = useMemo(() => {
     const owned = new Set(courses.map((c) => c.id));
     const progs = new Set(courses.map((c) => c.program).filter(Boolean));
@@ -43,103 +49,113 @@ export default function DashboardHome() {
   }, [catalogue.data, courses]);
 
   const first = (user?.displayName || "").split(" ")[0] || "there";
+  const dash = (v: string | number, loading: boolean) => (loading ? "–" : v);
 
   return (
-    <div className="dash">
-      <section className="dash__hello">
+    <div className="db">
+      <section className="db__hello">
         <div>
-          <p>{greeting()},</p>
-          <h1>{first}</h1>
+          <h1>{greeting()}, {first}</h1>
+          <p>{current ? <>Keep going with <strong>{current.title}</strong>.</> : "Pick a course and start learning today."}</p>
         </div>
-        <a className="pill-btn" href="/dashboard/explore">Explore courses</a>
+        <a className="pill pill--dark" href="/dashboard/explore"><Icon name="search" size={16} /> Explore courses</a>
       </section>
 
-      {mine.error ? (
-        <ErrorBox message={mine.error} onRetry={mine.reload} />
-      ) : mine.loading ? (
-        <Skeleton h={180} />
-      ) : current ? (
-        <a className="dash__continue" href={`/learn/${current.id}`}>
-          <img src={thumb(current)} alt="" />
-          <div className="dash__continue-body">
-            <span className="dash__eyebrow">{(current.progress?.percentage || 0) > 0 ? "Continue learning" : "Start learning"}</span>
-            <h2>{current.title}</h2>
-            <Progress value={current.progress?.percentage || 0} />
-            <p>
-              {current.progress?.lessons_completed || 0} of {current.progress?.total_lessons || 0} lessons ·{" "}
-              {Math.round(current.progress?.percentage || 0)}% complete
-            </p>
-            <span className="pill-btn pill-btn--solid">{(current.progress?.percentage || 0) > 0 ? "Resume" : "Start"} ▶</span>
-          </div>
-        </a>
-      ) : (
-        <Empty title="You haven't enrolled in a course yet" action={<a className="pill-btn pill-btn--solid" href="/dashboard/explore">Find your first course</a>}>
-          Pick your programme and start learning today. Courses you buy appear here and in the app.
-        </Empty>
-      )}
-
-      <section className="dash__stats" aria-label="Your progress">
-        <div className="stat"><strong>{mine.loading ? "–" : courses.length}</strong><span>Courses enrolled</span></div>
-        <div className="stat"><strong>{mine.loading ? "–" : lessonsDone}</strong><span>Lessons completed</span></div>
-        <div className="stat"><strong>{stats.loading ? "–" : (stats.data?.totalPoints || 0).toLocaleString()}</strong><span>{stats.data?.rank ? `Points · rank #${stats.data.rank}` : "Challenge points"}</span></div>
-        <div className="stat"><strong>{bonus.loading ? "–" : naira(bonus.data || 0)}</strong><span>Gift-box credit</span></div>
+      <section className="db__stats" aria-label="Your progress">
+        <div className="db-stat">
+          <span>Enrolled courses</span>
+          <strong>{dash(courses.length, mine.loading)}</strong>
+          <Progress value={avg} />
+          <small>{avg}% average progress</small>
+        </div>
+        <div className="db-stat"><span>Lessons completed</span><strong>{dash(lessonsDone, mine.loading)}</strong><small>Across all your courses</small></div>
+        <div className="db-stat"><span>Challenge points</span><strong>{dash((stats.data?.totalPoints || 0).toLocaleString(), stats.loading)}</strong><small>{stats.data?.rank ? `Rank #${stats.data.rank} on the leaderboard` : "Play challenges to earn points"}</small></div>
+        <div className="db-stat"><span>Gift-box credit</span><strong>{dash(naira(bonus.data || 0), bonus.loading)}</strong><small>Use it at checkout</small></div>
       </section>
+
+      <div className="db__row">
+        {mine.error ? (
+          <ErrorBox message={mine.error} onRetry={mine.reload} />
+        ) : mine.loading ? (
+          <Skeleton h={260} />
+        ) : current ? (
+          <a className="db-continue" href={`/learn/${current.id}`}>
+            <img src={thumb(current)} alt="" onError={(e) => { e.currentTarget.src = "/img/dash-continue.webp"; }} />
+            <div className="db-continue__body">
+              <span className="db-eyebrow">{pctOf(current) > 0 ? "Continue learning" : "Start learning"}</span>
+              <h2>{current.title}</h2>
+              <p>{current.progress?.lessons_completed || 0} of {current.progress?.total_lessons || current.lessonCount || 0} lessons · {pctOf(current)}% complete</p>
+              <Progress value={pctOf(current)} />
+              <span className="pill pill--light">{pctOf(current) > 0 ? "Resume lesson" : "Start course"} <Icon name="play" size={14} /></span>
+            </div>
+          </a>
+        ) : (
+          <Empty title="You haven't enrolled in a course yet" action={<a className="pill pill--dark" href="/dashboard/explore">Find your first course</a>}>
+            Pick your programme and start learning. Courses you buy show up here and in the app.
+          </Empty>
+        )}
+
+        <section className="db-card">
+          <div className="db-card__head"><h2>Mock exams</h2><a href="/dashboard/mock-exams">See all</a></div>
+          {mocks.loading ? <Skeleton h={48} n={3} /> : tried.length ? (
+            <ul className="db-mocks">
+              {tried.slice(0, 4).map((m) => (
+                <li key={m.courseId}>
+                  <a href={`/dashboard/mock-exams/${m.courseId}`}>
+                    <span><strong>{m.title}</strong><small>{m.inProgress ? "In progress" : ago(m.lastAt)}</small></span>
+                    {m.inProgress ? <em className="db-tag db-tag--now">Continue</em> : m.lastScore != null && <em className={`db-tag ${m.lastScore >= 50 ? "db-tag--pass" : "db-tag--retry"}`}>{Math.round(m.lastScore)}%</em>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (mocks.data || []).length ? (
+            <div className="db-card__empty"><p>You have {mocks.data!.length} mock exam{mocks.data!.length === 1 ? "" : "s"} ready. Try one in real exam conditions.</p><a className="pill pill--line" href="/dashboard/mock-exams">Take a mock</a></div>
+          ) : (
+            <p className="db-muted">Mock exams for your courses show up here.</p>
+          )}
+        </section>
+      </div>
 
       {courses.length > 0 && (
-        <section>
-          <div className="dash__row-head">
-            <h2>My courses</h2>
-            <a href="/dashboard/courses">See all ({courses.length})</a>
+        <section className="db-card">
+          <div className="db-card__head"><h2>My courses</h2><a href="/dashboard/courses">See all ({courses.length})</a></div>
+          <div className="db-table" role="table">
+            {courses.slice(0, 5).map((c) => (
+              <a key={c.id} href={`/learn/${c.id}`} className="db-tr" role="row">
+                <span className="db-tr__name" role="cell"><strong>{c.title}</strong><small>{[c.program, c.level].filter(Boolean).join(" · ")}</small></span>
+                <span className="db-tr__prog" role="cell"><Progress value={pctOf(c)} /><b>{pctOf(c)}%</b></span>
+                <span className="db-tr__go" role="cell">{pctOf(c) >= 100 ? "Review" : pctOf(c) ? "Resume" : "Start"} <Icon name="right" size={14} /></span>
+              </a>
+            ))}
           </div>
-          <div className="p-grid">{courses.slice(0, 4).map((c) => <MyCourseCard key={c.id} c={c} />)}</div>
-          {completed > 0 && <p className="dash__note">🎉 You've completed {completed} course{completed === 1 ? "" : "s"}.</p>}
         </section>
       )}
 
-      <div className="dash__split">
-        <section>
-          <div className="dash__row-head">
-            <h2>{courses.length ? "Recommended for you" : "Popular courses"}</h2>
-            <a href="/dashboard/explore">Explore</a>
-          </div>
-          {catalogue.loading ? (
-            <div className="p-grid p-grid--2"><Skeleton h={90} n={4} /></div>
-          ) : (
-            <div className="p-picks">
+      <div className="db__split">
+        <section className="db-card">
+          <div className="db-card__head"><h2>{courses.length ? "Recommended for you" : "Popular courses"}</h2><a href="/dashboard/explore">Explore</a></div>
+          {catalogue.loading ? <Skeleton h={72} n={3} /> : (
+            <div className="db-picks">
               {picks.map((c) => (
-                <a key={c.id} href={`/dashboard/explore/${c.id}`} className="p-pick">
-                  <img src={thumb(c)} alt="" loading="lazy" />
-                  <div>
-                    <span>{programmeOf(c) === "PD" ? "Professional Development" : programmeOf(c)}</span>
-                    <strong>{c.title}</strong>
-                    <em>{c.isFree ? "Free" : naira(c.price)}</em>
-                  </div>
+                <a key={c.id} href={`/dashboard/explore/${c.id}`} className="db-pick">
+                  <img src={thumb(c)} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = "/img/dash-continue.webp"; }} />
+                  <span><small>{programmeOf(c) === "PD" ? "Professional development" : programmeOf(c)}</small><strong>{c.title}</strong><em>{c.isFree ? "Free" : naira(c.price)}</em></span>
                 </a>
               ))}
             </div>
           )}
         </section>
-
-        <section>
-          <div className="dash__row-head">
-            <h2>Updates</h2>
-            <a href="/dashboard/notifications">View all</a>
-          </div>
-          {notes.loading ? (
-            <Skeleton h={64} n={3} />
-          ) : (notes.data?.items || []).length ? (
-            <ul className="p-feed">
+        <section className="db-card">
+          <div className="db-card__head"><h2>Updates</h2><a href="/dashboard/notifications">View all</a></div>
+          {notes.loading ? <Skeleton h={56} n={3} /> : (notes.data?.items || []).length ? (
+            <ul className="db-feed">
               {(notes.data?.items || []).slice(0, 4).map((n, i) => (
                 <li key={n.id || i} className={n.read ? undefined : "is-unread"}>
-                  <strong>{n.title}</strong>
-                  <p>{n.body}</p>
-                  <small>{ago(n.createdAt)}</small>
+                  <strong>{n.title}</strong><p>{n.body}</p><small>{ago(n.createdAt)}</small>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="muted">No updates yet. Announcements and replies show up here.</p>
-          )}
+          ) : <p className="db-muted">No updates yet. Announcements and replies show up here.</p>}
         </section>
       </div>
     </div>

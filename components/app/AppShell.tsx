@@ -86,6 +86,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img src="/img/logo.webp" alt="" width={40} height={29} />
           <span>Excel Academy</span>
         </a>
+        <a href="/dashboard/account" className="portal__me">
+          <span className="portal__me-av">{user.photoURL ? <img src={user.photoURL} alt="" /> : name[0]?.toUpperCase()}</span>
+          <span><strong>{name}</strong><small>{user.email}</small></span>
+        </a>
         <nav className="portal__nav">
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className={on(n) ? "is-active" : undefined} aria-current={on(n) ? "page" : undefined}>
@@ -95,6 +99,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </a>
           ))}
         </nav>
+        <div className="portal__help">
+          <strong>Need help with a topic?</strong>
+          <span>Our tutors reply on WhatsApp.</span>
+          <a href="https://wa.me/2348094579949?text=Hello%20Excel%20Academy%2C%20I%20need%20help%20with%20a%20topic." target="_blank" rel="noopener">Ask a tutor</a>
+        </div>
         <div className="portal__side-foot">
           <a href={siteUrl("/")}><Icon d={I.site} /><span>Excel Academy website</span></a>
           <button type="button" onClick={async () => { await logout(); location.href = siteUrl("/"); }}>
