@@ -40,7 +40,7 @@ export function DeleteAccount() {
             </ul>
             {!ready ? null : !user ? (
               <>
-                <p><strong>Log in to the account you want to delete.</strong></p>
+                <p><strong>First, confirm it's you.</strong> Log in with the account you use in the app.</p>
                 <AuthForm initialMode="in" />
               </>
             ) : (
