@@ -20,3 +20,6 @@ export const NAV_LINKS = [
 ] as const;
 export const TUTOR_URL = "https://wa.me/2348094579949?text=Hello%20Excel%20Academy%2C%20I%27d%20like%20to%20become%20a%20tutor.";
 
+
+/** The public website's home, from either address. */
+export const siteHome = "https://excelacademyonline.com";

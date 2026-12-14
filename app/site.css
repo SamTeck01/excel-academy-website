@@ -203,3 +203,13 @@
   .hero2__art { padding: 20px 4px 32px 16px; }
   .faq2__a { padding-right: 0; }
 }
+
+/* ---------- Focus layout (account pages) ---------- */
+.focus { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-page); }
+.focus__bar { display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(16px, 4vw, 40px); }
+.focus__back { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+.focus__back:hover { color: var(--ink); }
+.focus > main { flex: 1; }
+.focus__foot { text-align: center; padding: 24px; font-size: 13px; color: var(--muted); }
+.focus__foot a { text-decoration: none; }
+.focus .auth-page { background: transparent; min-height: 0; }
