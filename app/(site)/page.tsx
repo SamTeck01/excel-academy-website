@@ -1,625 +1,228 @@
-import { CtaLink } from "@/components/CtaLink";
 import type { Metadata } from "next";
+import { getCatalogue, programmeOf, type Course } from "@/lib/catalogue";
+import { FAQS, STATS, TESTIMONIALS } from "@/lib/content";
+import { Icon } from "@/components/Icon";
+import { CtaLink } from "@/components/CtaLink";
+import { PopularCourses } from "@/components/site/PopularCourses";
+import { Faq } from "@/components/site/Faq";
 
-export const metadata: Metadata = { title: "Excel Academy | Pass your Accounting & Finance exams", description: "Everything you need to pass your ICAN, ACCA and other Accounting & Finance exams. Lectures, summary notes, mock exams and tutor support from Excel Academy." };
+export const metadata: Metadata = {
+  title: "Excel Academy | Pass your professional exams",
+  description: "Online tuition for ICAN, ACCA, CITN, CIS and more: video lectures, summary notes, past questions and timed mock exams from prize-winning tutors.",
+};
+export const revalidate = 300;
 
-export default function Page() {
+const EXAMS: [string, string, string][] = [
+  ["ICAN", "Chartered Accountants", "#f7883a"],
+  ["ACCA", "Certified Accountants", "#7b3fa0"],
+  ["CITN", "Taxation", "#2fa36b"],
+  ["CIS", "Stockbrokers", "#3f7fe0"],
+  ["CIBN", "Bankers", "#d9574a"],
+  ["ANAN", "National Accountants", "#b8901a"],
+  ["CIMA", "Management Accountants", "#2a9ca3"],
+  ["PD", "Professional development", "#4a423b"],
+];
+
+const STEPS: [string, string][] = [
+  ["Pick your paper", "Choose your exam body and level. Every course follows the current syllabus."],
+  ["Learn at your pace", "Watch short video lectures and download summary notes on your phone, tablet or laptop."],
+  ["Practise until you're ready", "Work through past questions, quizzes and timed mock exams with worked answers."],
+];
+
+export default async function Page() {
+  const courses = await getCatalogue();
+  const ready = courses.filter((c) => c.lessonCount > 0);
+  const groups = ["ICAN", "ACCA", "CITN", "CIS"]
+    .map((k) => [k, ready.filter((c) => programmeOf(c) === k)] as [string, Course[]])
+    .filter(([, cs]) => cs.length);
+
   return (
-    <main>
-      <section className="hero">
-        <div className="container hero__top">
-          <h1 className="hero__title">
-            It's time to gear up your
-            <span className="hero__underline">
-              preparation
-              <img src="/img/underline.svg" alt="" aria-hidden="true" />
-            </span>
-            <span className="hero__medal" aria-hidden="true">
-              🥇
-            </span>
-          </h1>
-          <CtaLink href="/courses" className="btn btn--primary btn--lg hero__cta">
-            Let’s get started
-          </CtaLink>
-          <div className="hero__copy">
-            <p>
-              Everything you need to pass your Accounting &amp; Finance exams is here! Over 5,000+ students have chosen Excel Academy as their trusted online study partner.
-            </p>
-            <ul className="checklist">
-              <li>
-                Complex topics made simple by prizewinning tutors
+    <main className="home">
+      <section className="hero2">
+        <div className="ds-container hero2__grid">
+          <div className="hero2__copy">
+            <span className="ds-overline"><Icon name="medal" size={16} /> Taught by prize-winning tutors</span>
+            <h1 className="ds-display">Pass your professional exams <span className="ds-accent">with confidence.</span></h1>
+            <p className="ds-lead">Video lectures, summary notes, past questions and timed mock exams for ICAN, ACCA, CITN and more. Learn on your phone, at your own pace.</p>
+            <div className="hero2__ctas">
+              <CtaLink href="/courses" className="ds-btn ds-btn--primary ds-btn--lg">Browse courses</CtaLink>
+              <a href="#how" className="ds-btn ds-btn--secondary ds-btn--lg">How it works</a>
+            </div>
+            <div className="hero2__trust">
+              <div className="hero2__faces" aria-hidden="true">
+                {["s1", "s3", "s4", "s5"].map((s) => <img key={s} src={`/img/testimonials/${s}.jpg`} alt="" width={40} height={40} />)}
+              </div>
+              <div>
+                <div className="hero2__stars" aria-label="Rated 4.9 out of 5">
+                  {[0, 1, 2, 3, 4].map((i) => <Icon key={i} name="star" size={15} />)} <b>4.9</b>
+                </div>
+                <span className="ds-muted">Loved by 2,000+ alumni</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero2__art">
+            <div className="hero2__photo">
+              <img src="/img/hero.webp" alt="Student studying on her laptop with a headset" width={2048} height={1365} />
+            </div>
+            {([["ICAN", "#f7883a", "t1"], ["ACCA", "#1c1814", "t2"], ["CITN", "#2fa36b", "t3"], ["CIMA", "#7b3fa0", "t4"]] as const).map(([k, c, cls]) => (
+              <span key={k} className={`hero2__tag hero2__tag--${cls}`} style={{ background: c }}>{k}</span>
+            ))}
+            <div className="hero2__float hero2__float--dark">
+              <div><strong className="tabular">2,000+</strong><span>Students graduated</span></div>
+              <span className="hero2__arrow"><Icon name="arrow" size={18} /></span>
+            </div>
+            <div className="hero2__float hero2__float--light">
+              <span className="hero2__ic"><Icon name="exam" size={20} /></span>
+              <div><strong>Mock exam marked</strong><span>Score 74% · Pass</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="picker">
+        <div className="ds-container">
+          <p className="picker__q">Which exam are you preparing for?</p>
+          <div className="picker__row">
+            {EXAMS.map(([code, name, color]) => (
+              <a key={code} href={`/courses/${code.toLowerCase()}`} className="picker__chip" data-reveal>
+                <b style={{ background: color }}>{code}</b>
+                <span><strong>{code === "PD" ? "Prof. development" : code}</strong><small>{name}</small></span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ds-container">
+        <dl className="statband" data-reveal>
+          {STATS.map(([n, l]) => (
+            <div key={l}><dt className="tabular">{n}</dt><dd>{l}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      {groups.length > 0 && (
+        <section className="ds-section">
+          <div className="ds-container">
+            <div className="ds-head">
+              <div>
+                <span className="ds-overline">Courses</span>
+                <h2 className="ds-h2">Popular right now</h2>
+              </div>
+              <a href="/courses" className="ds-btn ds-btn--secondary">View all {courses.length} courses <Icon name="arrow" size={16} className="ds-nudge" /></a>
+            </div>
+            <PopularCourses groups={groups} />
+          </div>
+        </section>
+      )}
+
+      <section className="ds-section ds-section--white" id="how">
+        <div className="ds-container">
+          <div className="ds-head ds-head--center">
+            <div>
+              <span className="ds-overline">How it works</span>
+              <h2 className="ds-h2">From first lecture to exam day</h2>
+            </div>
+          </div>
+          <ol className="steps">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} data-reveal>
+                <span className="steps__n">{i + 1}</span>
+                <h3 className="ds-h4">{t}</h3>
+                <p>{d}</p>
               </li>
-              <li>
-                Huge bank of questions &amp; mocks modelled on real exams
-              </li>
-              <li>
-                When you get stuck, our team of experts is here to help
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ol>
         </div>
-        <div className="hero__media">
-          <img className="hero__img" src="/img/hero.webp" alt="Smiling student with a headset studying on her laptop" width="2048" height="1365" />
-          <img className="hero__badge" src="/img/hero-badge.svg" alt="" aria-hidden="true" />
-          <div className="stat-pills" tabIndex={0} aria-label="Excel Academy at a glance">
-            <div className="stat-pill stat-pill--dark stat-pill--blue">
-              <span className="stat-pill__icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="8" r="6" />
-                  <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" />
-                </svg>
-              </span>
-              <strong>
-                2000+
-              </strong>
-              <span className="stat-pill__label">
-                Alumni
-              </span>
+      </section>
+
+      <section className="ds-section">
+        <div className="ds-container feat">
+          <div className="feat__row" data-reveal>
+            <div className="feat__media feat__media--tint">
+              <img src="/img/library-illustration.webp" alt="" loading="lazy" />
             </div>
-            <div className="stat-pill stat-pill--dark stat-pill--purple">
-              <span className="stat-pill__icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 19V5a2 2 0 0 1 2-2h12v14H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12" />
-                </svg>
-              </span>
-              <strong>
-                500+
-              </strong>
-              <span className="stat-pill__label">
-                Current enrollments
-              </span>
+            <div className="feat__copy">
+              <span className="ds-overline">Learn</span>
+              <h2 className="ds-h2">A full library, organised by paper</h2>
+              <p className="ds-lead">Every topic comes with a video lecture, summary notes and practice questions, so you always know what to study next.</p>
+              <ul className="ticks">
+                <li><Icon name="tick" size={18} /> On-demand video lectures you can replay</li>
+                <li><Icon name="tick" size={18} /> Summary notes and past questions for every topic</li>
+                <li><Icon name="tick" size={18} /> Learn on the website or the Excel Academy app</li>
+              </ul>
             </div>
-            <div className="stat-pill stat-pill--light">
-              <span className="stat-pill__icon stat-pill__icon--moon" />
-              <strong>
-                15+
-              </strong>
-              <span className="stat-pill__avatars" aria-hidden="true">
-                <img src="/img/tutor-1.webp" alt="" />
-                <img src="/img/tutor-2.webp" alt="" />
-                <img src="/img/tutor-3.webp" alt="" />
-              </span>
-              <span className="stat-pill__label">
-                Qualified and Certified Tutors
-              </span>
+          </div>
+          <div className="feat__row feat__row--rev" data-reveal>
+            <div className="feat__media">
+              <img src="/img/ican-photo.webp" alt="Student taking notes at a desk" loading="lazy" />
+              <div className="feat__mock" aria-hidden="true">
+                <div className="feat__mock-top"><span>Mock exam · Q 12 of 40</span><span className="tabular"><Icon name="timer" size={16} /> 01:24:10</span></div>
+                <p>Which of these is a non-current asset?</p>
+                {["Trade receivables", "Plant and machinery", "Inventory"].map((o, i) => (
+                  <div key={o} className={`feat__opt${i === 1 ? " is-on" : ""}`}>{o}{i === 1 && <Icon name="tick" size={18} />}</div>
+                ))}
+              </div>
+            </div>
+            <div className="feat__copy">
+              <span className="ds-overline">Practise</span>
+              <h2 className="ds-h2">Mock exams that feel like the real thing</h2>
+              <p className="ds-lead">Sit timed papers modelled on real exams, get marked instantly, and see where you lost marks before it counts.</p>
+              <ul className="ticks">
+                <li><Icon name="tick" size={18} /> Timed mocks with instant marking</li>
+                <li><Icon name="tick" size={18} /> Worked answers and explanations</li>
+                <li><Icon name="tick" size={18} /> Mock marking and tutor support when you&apos;re stuck</li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
-      <section className="section why">
-        <div className="container">
-          <div className="section-head">
-            <h2>
-              Why choose Excel Academy?
-            </h2>
-            <p>
-              With our programs, you will receive comprehensive class notes for each topic, as well as opportunities for practice through provided questions, past exam questions, and video lectures.
-            </p>
-            <a href="/about" className="btn btn--primary">
-              Know more about us
-            </a>
-          </div>
-          <div className="why__grid">
-            <article className="feature-card">
-              <span className="feature-card__icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-                </svg>
-              </span>
-              <h3>
-                Simplified Learning
-              </h3>
-              <p>
-                We offer structured learning plan and self paced online courses which are available at anytime and accessible anywhere.
-              </p>
-            </article>
-            <article className="feature-card">
-              <span className="feature-card__icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="9" r="6" />
-                  <path d="m8.2 13.6-1.2 7.4 5-3 5 3-1.2-7.4" />
-                  <circle cx="12" cy="9" r="2" />
-                </svg>
-              </span>
-              <h3>
-                Excellent Study Support
-              </h3>
-              <p>
-                We offer personalised support in the form of mock markings, calls with tutors, 1 on 1 mentorship and personal coaching with quality lecture contents.
-              </p>
-            </article>
-            <article className="feature-card feature-card--wide">
-              <div className="feature-card__body">
-                <span className="feature-card__icon">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-                  </svg>
-                </span>
-                <h3>
-                  Loaded library of on&#8209;demand lecture contents
-                </h3>
-                <p>
-                  With us, you get class notes on each topic, practice questions, past questions and video lectures across all our programs.
-                </p>
-              </div>
-              <div className="feature-card__art">
-                <img src="/img/library-illustration.webp" alt="" aria-hidden="true" loading="lazy" />
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-      <section className="section track">
-        <div className="container">
-          <h2 className="track__title">
-            Our track record at a glance
-          </h2>
-          <div className="track__card">
-            <dl className="track__stats">
-              <div>
-                <dt>
-                  500+
-                </dt>
-                <dd>
-                  Current Enrollments
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  15+
-                </dt>
-                <dd>
-                  Qualified and Certified Tutors
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  2k+
-                </dt>
-                <dd>
-                  Alumni
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  4.9/5.0
-                </dt>
-                <dd>
-                  Student Reviews
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-      <section className="section courses">
-        <div className="container">
-          <div className="section-head">
-            <h2>
-              Explore our courses
-            </h2>
-            <p>
-              Make learning simple and affordable by studying with us at Excel Academy.
-            </p>
-            <CtaLink href="/courses" className="btn btn--primary">
-              Explore courses
-            </CtaLink>
-          </div>
-          <div className="segmented" role="tablist" aria-label="Course categories">
-            <button role="tab" id="tab-af" aria-selected="true" aria-controls="panel-af">
-              Accounting &amp; Finance
-            </button>
-            <button role="tab" id="tab-pd" aria-selected="false" aria-controls="panel-pd" tabIndex={-1}>
-              Professional Development
-            </button>
-          </div>
-          <div className="course-panel" id="panel-af" role="tabpanel" aria-labelledby="tab-af">
-            <article className="course-row">
-              <div className="course-row__text">
-                <img className="course-row__logo" src="/img/ican-logo.webp" alt="ICAN logo" width="50" height="50" loading="lazy" />
-                <h3>
-                  Institute of Chartered Accountants of Nigeria (ICAN)
-                </h3>
-                <p>
-                  Utilize the most comprehensive and current study tools available, including lectures, summary notes, mock examinations, tutor support, and more, to be fully prepared for your ICAN exams.
-                </p>
-                <CtaLink href="/courses/pd" className="btn btn--primary">
-                  View Courses
-                </CtaLink>
-              </div>
-              <img className="course-row__img" src="/img/ican-photo.webp" alt="Student taking notes at a computer desk" loading="lazy" />
-            </article>
-            <article className="course-row course-row--reverse">
-              <div className="course-row__text">
-                <img className="course-row__logo" src="/img/acca-logo.webp" alt="ACCA logo" width="50" height="50" loading="lazy" />
-                <h3>
-                  Association of Chartered Certified Accountants (ACCA)
-                </h3>
-                <p>
-                  Utilize the most comprehensive and current study tools available, including lectures, summary notes, mock examinations, tutor support, and more, to be fully prepared for your ACCA exams.
-                </p>
-                <CtaLink href="/courses/pd" className="btn btn--primary">
-                  View Courses
-                </CtaLink>
-              </div>
-              <img className="course-row__img" src="/img/acca-photo.webp" alt="Student studying on a laptop at home" loading="lazy" />
-            </article>
-          </div>
-          <div className="course-panel" id="panel-pd" role="tabpanel" aria-labelledby="tab-pd" hidden>
-            <div className="pd-grid">
-              <article className="pd-card">
-                <h3>
-                  Microsoft Excel
-                </h3>
-                <p>
-                  Build practical spreadsheet skills, from formulas and functions to data analysis and reporting.
-                </p>
-                <CtaLink href="/courses/pd" className="btn btn--primary">
-                  View Courses
-                </CtaLink>
-              </article>
-              <article className="pd-card">
-                <h3>
-                  QuickBooks
-                </h3>
-                <p>
-                  Learn to manage bookkeeping, invoicing, payroll and financial reports with QuickBooks.
-                </p>
-                <CtaLink href="/courses/pd" className="btn btn--primary">
-                  View Courses
-                </CtaLink>
-              </article>
+
+      <section className="ds-section ds-section--dark">
+        <div className="ds-container">
+          <div className="ds-head">
+            <div>
+              <span className="ds-overline" style={{ color: "var(--primary)" }}>Results</span>
+              <h2 className="ds-h2">Our students pass. In their own words.</h2>
             </div>
           </div>
-        </div>
-      </section>
-      <section className="section testimonials">
-        <div className="container container--wide">
-          <div className="section-head">
-            <h2>
-              Our Students' Testimonies
-            </h2>
-            <p>
-              Join thousands of students who have transformed their careers with Excel Academy! You’ll be in good company at Excel Academy!
-            </p>
-          </div>
-          <div className="carousel">
-            <button className="carousel__btn carousel__btn--prev" aria-label="Previous testimonials">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </button>
-            <div className="carousel__track" tabIndex={0}>
-              <figure className="testimonial">
-                <blockquote>
-                  I passed all the 3 papers I wrote. Thank you so much for everything Mr Ahmed. I really appreciate all you&apos;ve done for me. I recommend Excel Academy to anyone preparing for ICAN Examinations.
-                </blockquote>
+          <div className="wall">
+            {TESTIMONIALS.map((t) => (
+              <figure key={t.name} className="quote" data-reveal>
+                <Icon name="quote" size={28} className="quote__mark" />
+                <blockquote>{t.quote}</blockquote>
                 <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s1.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Dada Ifeoluwa, ACA
-                    <small>
-                      November 2021 Batch
-                    </small>
-                  </span>
+                  {t.photo ? <img src={t.photo} alt="" width={44} height={44} loading="lazy" /> : <span className="quote__initials">{t.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>}
+                  <span><strong>{t.name}</strong><small>{t.batch}</small></span>
                 </figcaption>
               </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  I appreciate Excel Academy for the wonderful support. I passed my papers. Your lectures and guidance were so helpful Mr Ahmed. We move to the next steps.
-                </blockquote>
-                <figcaption>
-                  <span className="testimonial__avatar" aria-hidden="true">
-                    AH
-                  </span>
-                  <span>
-                    Abdul-Hameed Oladeji, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  I want to say a big thank you to the tutors of Excel Academy for their energetic efforts in preparing us for the exam. The online lectures, extra classes, mock exams and private sessions really went a long way in ensuring our success. I recommend Excel Academy to anyone preparing for ICAN or ATS exams.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s3.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Adedeji Adedamola, AAT, ACA
-                    <small>
-                      March 2021 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  Congratulations to me. I&apos;m now an ACA. Thank you so much Mr Ahmed, God bless you. You made this work out with God&apos;s strength.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s4.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Ojatunwase Emmanuel, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  Ahmed, I passed. Thank you so much. Your suggested solution to the Case Study pre-seen really went a long way. I was really wowed by your analysis of the pre-seen.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s5.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Placidus Obi, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  Many thanks to you my teacher. I just met you and God used you to deliver me from Case Study. I have been writing only Case Study since 2019. May Almighty God bless you greatly. I am now qualified.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s6.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Nse Umoh-Daniel, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  My investment of 10k was worth it ooo, I aced Case Study. I attempted it for the first time and I passed with God&apos;s help through Mr Ahmed. Thank you very much.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s7.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Lasisi Rasheedat, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  Thank you so much for the online coaching and exam guide. I passed Case Study and I&apos;m now a qualified Chartered Accountant. Thank you so much Mr Ahmed.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s8.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Muyiwa Olubo, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-              <figure className="testimonial">
-                <blockquote>
-                  I really appreciate you and the entire tutors of Excel Academy for your contributions towards my success. I&apos;m so glad I passed PM at the 5th attempt.
-                </blockquote>
-                <figcaption>
-                  <img className="testimonial__avatar" src="/img/testimonials/s9.jpg" alt="" width={48} height={48} loading="lazy" style={{ objectFit: "cover" }} />
-                  <span>
-                    Aladetuyi Ayodele, ACA
-                    <small>
-                      May 2022 Batch
-                    </small>
-                  </span>
-                </figcaption>
-              </figure>
-            </div>
-            <button className="carousel__btn carousel__btn--next" aria-label="Next testimonials">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </button>
+            ))}
           </div>
         </div>
       </section>
-      <section className="section mission">
-        <div className="container">
-          <figure className="mission__quote">
-            <img className="mission__mark" src="/img/quote-open.svg" alt="" aria-hidden="true" />
-            <blockquote>
-              We aim at inspiring our students to dream more, learn more, do more, and become more in their respective journeys of life.
-            </blockquote>
-            <img className="mission__mark mission__mark--end" src="/img/quote-close.svg" alt="" aria-hidden="true" />
-          </figure>
+
+      <section className="ds-section" id="faq">
+        <div className="ds-container faqwrap">
+          <div>
+            <span className="ds-overline">FAQ</span>
+            <h2 className="ds-h2">Questions, answered</h2>
+            <p className="ds-lead" style={{ marginTop: 12 }}>Can&apos;t find what you need? <a href="/contact" className="ds-accent">Talk to us</a>.</p>
+          </div>
+          <Faq items={FAQS} />
         </div>
       </section>
-      <section className="section faq" id="faq">
-        <div className="container">
-          <div className="section-head">
-            <h2>
-              Frequently asked questions
-            </h2>
-            <p>
-              All your questions answered.
-            </p>
+
+      <section className="ds-container" style={{ paddingBottom: 96 }}>
+        <div className="ctaband" data-reveal>
+          <div>
+            <h2 className="ds-h2">Your next exam starts here.</h2>
+            <p className="ds-lead">Create a free account and start with any course today.</p>
           </div>
-          <div className="faq__list">
-            <details className="faq__item">
-              <summary>
-                Can I pass my exams using just Excel Academy?
-              </summary>
-              <div className="faq__answer">
-                <p>
-                  Absolutely! Excel Academy provides the learning resources and support you need to prepare effectively for your professional examinations. Our courses include comprehensive lecture notes, video lectures, practice questions, past examination questions and mock examinations designed to help you understand key concepts and become familiar with the exam format.
-                </p>
-                <p>
-                  You can also benefit from tutor support, mock marking and personalised guidance to help you identify areas for improvement. Your success, however, depends on your consistency, commitment and how effectively you use these resources. We provide the tools and guidance; your dedication turns them into results.
-                </p>
-              </div>
-            </details>
-            <details className="faq__item">
-              <summary>
-                Do you offer textbooks, or do I need to buy any additional textbooks to use with your material or is your material enough?
-              </summary>
-              <div className="faq__answer">
-                <p>
-                  Our courses are designed to provide you with comprehensive study materials, including lecture notes, video lessons, practice questions and past examination questions to support your preparation. For many students, these resources provide a strong foundation for understanding the syllabus and preparing for examinations.
-                </p>
-                <p>
-                  However, whether you need additional textbooks depends on your programme, examination level and personal learning needs. We recommend following the relevant examination syllabus and any recommended study texts for your qualification. Where additional reading is necessary, you can use it to complement our materials and deepen your understanding.
-                </p>
-                <p>
-                  Our goal is to make your preparation simpler, more focused and more affordable without compromising the quality of your learning.
-                </p>
-              </div>
-            </details>
-            <details className="faq__item">
-              <summary>
-                What is the pass rate of Excel Academy?
-              </summary>
-              <div className="faq__answer">
-                <p>
-                  At Excel Academy, our focus is on helping students develop the knowledge, confidence and examination skills needed to succeed. We are proud of our learning community and the positive experiences students have shared about their progress with us.
-                </p>
-                <p>
-                  Our platform offers structured courses, experienced tutors, practice questions, mock examinations and personalised study support to help you prepare effectively. Examination results vary from one student to another, depending on factors such as preparation time, consistency, prior knowledge and individual effort. We are committed to continually improving our learning resources and support to help our students achieve their goals.
-                </p>
-              </div>
-            </details>
-            <details className="faq__item">
-              <summary>
-                How is this course so cheap? I see other tuition providers charging thousands for single courses.
-              </summary>
-              <div className="faq__answer">
-                <p>
-                  We believe quality professional education should be accessible and affordable. At Excel Academy, we keep our costs low by leveraging online learning, streamlined course delivery and a dedicated team of experts. This allows us to reach more students and provide quality lectures and study resources without the high overhead costs associated with traditional classroom-based tuition.
-                </p>
-                <p>
-                  Our affordable pricing does not mean we compromise on the value of your learning. We remain committed to providing well-structured lectures, comprehensive study materials, practice opportunities and relevant tutor support to help you prepare for your examinations.
-                </p>
-                <p>
-                  Our goal is simple: to make quality professional education accessible to more aspiring accountants and finance professionals, so that cost does not become an unnecessary barrier to achieving their career ambitions.
-                </p>
-              </div>
-            </details>
+          <div className="ctaband__btns">
+            <CtaLink href="/signup" className="ds-btn ds-btn--dark ds-btn--lg">Create free account</CtaLink>
+            <a href="https://wa.me/2348094579949" target="_blank" rel="noopener" className="ds-btn ds-btn--secondary ds-btn--lg"><Icon name="whatsapp" size={18} /> Ask an adviser</a>
           </div>
-        </div>
-      </section>
-      <section className="contact" id="contact">
-        <div className="container">
-          <div className="section-head section-head--light">
-            <h2>
-              Wish to know more about our programs?
-            </h2>
-            <p>
-              Subscribe now and get regular updates on our programs
-            </p>
-          </div>
-          <form className="contact__form" data-whatsapp="2348094579949" noValidate>
-            <fieldset className="contact__interests">
-              <legend>
-                I’m interested in
-              </legend>
-              <label>
-                <input type="checkbox" name="interests" value="ICAN" />
-                ICAN
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="CITN" />
-                CITN
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="CIBN" />
-                CIBN
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="ANAN" />
-                ANAN
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="ACCA" />
-                ACCA
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="CIMA" />
-                CIMA
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="CFA" />
-                CFA
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="CPA" />
-                CPA
-              </label>
-              <label>
-                <input type="checkbox" name="interests" value="Professional Development" />
-                Professional Development
-              </label>
-            </fieldset>
-            <div className="contact__fields">
-              <h3>
-                Send us a message
-              </h3>
-              <label className="field">
-                <span className="sr-only">
-                  First name
-                </span>
-                <input type="text" name="firstName" autoComplete="given-name" required placeholder=" " />
-                <span className="field__ph" aria-hidden="true">
-                  First name
-                  <b>
-                    *
-                  </b>
-                </span>
-              </label>
-              <label className="field">
-                <span className="sr-only">
-                  Last name
-                </span>
-                <input type="text" name="lastName" autoComplete="family-name" required placeholder=" " />
-                <span className="field__ph" aria-hidden="true">
-                  Last name
-                  <b>
-                    *
-                  </b>
-                </span>
-              </label>
-              <label className="field">
-                <span className="sr-only">
-                  Email address
-                </span>
-                <input type="email" name="email" autoComplete="email" required placeholder=" " />
-                <span className="field__ph" aria-hidden="true">
-                  Email address
-                  <b>
-                    *
-                  </b>
-                </span>
-              </label>
-              <label className="field">
-                <span className="sr-only">
-                  WhatsApp number
-                </span>
-                <input type="tel" name="whatsapp" autoComplete="tel" required placeholder=" " />
-                <span className="field__ph" aria-hidden="true">
-                  WhatsApp number
-                  <b>
-                    *
-                  </b>
-                </span>
-              </label>
-              <button type="submit" className="btn btn--primary btn--submit">
-                Submit
-              </button>
-              <p className="contact__status" role="status" aria-live="polite" />
-            </div>
-          </form>
         </div>
       </section>
     </main>

@@ -1,15 +1,5 @@
 (() => {
-  // ----- Mobile nav -----
-  const navbar = document.querySelector(".navbar");
-  const toggle = document.querySelector(".navbar__toggle");
-  const setNav = (open) => {
-    navbar.classList.toggle("is-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  };
-  toggle.addEventListener("click", () => setNav(!navbar.classList.contains("is-open")));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setNav(false); });
-  document.querySelectorAll(".navbar__links a").forEach((a) => a.addEventListener("click", () => setNav(false)));
+  // The navbar is a React component now (components/site/Navbar.tsx).
 
   // ----- Course category tabs -----
   const tabs = [...document.querySelectorAll('.segmented [role="tab"]')];
@@ -111,5 +101,6 @@
     });
   }
 
-  document.getElementById("year").textContent = new Date().getFullYear();
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
 })();
