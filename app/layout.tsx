@@ -6,6 +6,7 @@ import "./store.css";
 import "./app.css";
 import "./figma.css";
 import "./portal.css";
+import "./ds.css";
 import { StoreProvider } from "@/lib/client";
 import { AuthDialog, CartDrawer } from "@/components/Shell";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   icons: { icon: "/img/logo.webp" },
   openGraph: { siteName: "Excel Academy", type: "website", images: ["/img/hero.webp"] },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f58634" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#fbf8f4" };
 
 /** Shared by the public site and the student app: fonts, account, cart, sign-in dialog. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap"
           rel="stylesheet"
         />
       </head>

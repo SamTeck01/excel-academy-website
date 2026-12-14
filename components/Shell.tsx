@@ -13,64 +13,7 @@ const NAV = [
 ] as const;
 const TUTOR = "https://wa.me/2348094579949?text=Hello%20Excel%20Academy%2C%20I%27d%20like%20to%20become%20a%20tutor.";
 
-/** The site navbar (design: Figma "Navbar"), with the student's account and cart. */
-export function Navbar() {
-  const path = usePathname();
-  const { student, cart, setCartOpen, requireLogin } = useStore();
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-
-  const account = student ? (
-    <span className="store-user">
-      <span className="navbar__login">Hi, {student}</span>
-      <a href={dashUrl("/dashboard")} className="btn btn--primary btn--sm">My dashboard</a>
-    </span>
-  ) : (
-    <>
-      <button type="button" className="navbar__login linklike" onClick={() => requireLogin()}>Log in</button>
-      <a href="/signup" className="btn btn--primary btn--sm">Get started</a>
-    </>
-  );
-
-  return (
-    <header className="navbar">
-      <div className="navbar__inner">
-        <a href="/" className="logo" aria-label="Excel Academy home">
-          <img src="/img/logo.webp" alt="" width={52} height={38} />
-          <span>Excel Academy</span>
-        </a>
-        <span className="navbar__divider" aria-hidden="true" />
-        <nav className="navbar__links" id="site-nav" aria-label="Main">
-          {NAV.map(([href, label]) => (
-            <a key={href} href={href} className={active(href) ? "is-active" : undefined} aria-current={active(href) ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
-          <a href={TUTOR} target="_blank" rel="noopener">Become a tutor</a>
-          <div className="navbar__mobile-actions">{account}</div>
-        </nav>
-        <div className="navbar__actions">
-          <button type="button" className="cart-btn" aria-label={`Cart, ${cart.length} items`} onClick={() => setCartOpen(true)}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" />
-            </svg>
-            {cart.length > 0 && <span className="cart-btn__count">{cart.length}</span>}
-          </button>
-          {account}
-        </div>
-        {/* Phones: the cart sits next to the menu button (the desktop actions are hidden). */}
-        <button type="button" className="cart-btn cart-btn--mobile" aria-label={`Cart, ${cart.length} items`} onClick={() => setCartOpen(true)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" />
-          </svg>
-          {cart.length > 0 && <span className="cart-btn__count">{cart.length}</span>}
-        </button>
-        <button className="navbar__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-          <span /><span /><span />
-        </button>
-      </div>
-    </header>
-  );
-}
+export { Navbar } from "./site/Navbar";
 
 /** Sign in / create account (same Firebase account as the app). */
 export function AuthForm({ initialMode = "in", onDone }: { initialMode?: "in" | "up"; onDone?: () => void }) {
