@@ -16,6 +16,9 @@ export function middleware(req: NextRequest) {
     if (course) return NextResponse.redirect(new URL(`/dashboard/explore/${course[1]}`, DASH));
     if (pathname.startsWith("/courses")) return NextResponse.redirect(new URL("/dashboard/explore", DASH));
     if (!APP_PATHS.test(pathname) && !pathname.startsWith("/payment")) return NextResponse.redirect(SITE + pathname + search);
+  } else if ((host === ROOT || host === `www.${ROOT}`) && pathname === "/" && req.cookies.get("ea_student")) {
+    // Signed-in students don't need the marketing homepage: take them to their dashboard.
+    return NextResponse.redirect(new URL("/dashboard", DASH));
   } else if ((host === ROOT || host === `www.${ROOT}`) && APP_PATHS.test(pathname)) {
     return NextResponse.redirect(DASH + pathname + search);
   }
