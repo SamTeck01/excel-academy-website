@@ -48,21 +48,23 @@ export function AuthForm({ initialMode = "in", onDone }: { initialMode?: "in" | 
       }}>
         <img src="/img/google.svg" alt="" width={18} height={18} /> Continue with Google
       </button>
-      <div className="auth-or">or with email</div>
-      {mode === "up" && <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name" required />}
-      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="Email address" required />
-      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-        autoComplete={mode === "in" ? "current-password" : "new-password"} placeholder="Password" required minLength={6} />
+      <div className="auth-or"><span>or</span></div>
+      {mode === "up" && <label className="auth-field">Full name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your full name" required /></label>}
+      <label className="auth-field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required /></label>
+      <label className="auth-field">
+        <span className="auth-field__top">Password{mode === "in" && (
+          <button type="button" className="auth-link" onClick={async () => {
+            if (!email.trim()) return setMsg("Type your email first, then tap Forgot password.");
+            try { await resetPassword(email.trim()); setMsg("Check your email for a link to reset your password."); } catch (err) { setMsg(authError(err)); }
+          }}>Forgot password?</button>
+        )}</span>
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+          autoComplete={mode === "in" ? "current-password" : "new-password"} placeholder={mode === "in" ? "Your password" : "At least 6 characters"} required minLength={6} />
+      </label>
       <div className="auth-error" role="alert">{msg}</div>
       <button type="submit" className="btn btn--primary" disabled={busy}>
         {busy ? "Please wait…" : mode === "in" ? "Log in" : "Create account"}
       </button>
-      {mode === "in" && (
-        <button type="button" className="auth-switch" onClick={async () => {
-          if (!email.trim()) return setMsg("Type your email first, then tap Forgot password.");
-          try { await resetPassword(email.trim()); setMsg("Check your email for a link to reset your password."); } catch (err) { setMsg(authError(err)); }
-        }}>Forgot password?</button>
-      )}
       <button type="button" className="auth-switch" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(""); }}>
         {mode === "in" ? "New here? Create an account" : "Have an account? Log in"}
       </button>
