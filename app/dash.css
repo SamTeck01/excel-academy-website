@@ -113,3 +113,36 @@
 .portal .fcard__btn--owned { background: #ffc79c; color: #16161d; }
 .portal .fcard__btn--soon { background: #f0ebe3; color: var(--ink2); }
 .portal .fcard__rating span, .portal .fcard__chip--price { color: #c25e14; }
+
+/* Mock exam screens */
+.portal .mx-intro, .portal .mx-q, .portal .mx-result, .portal .mx-review > li, .portal .mx-bar { border: 0; border-radius: 16px; background: #fff; }
+.portal .mx-bar { box-shadow: 0 10px 30px -20px rgba(0,0,0,.25); }
+.portal .mx-timer { background: #f7f3ec; }
+.portal .mx-options button { border-color: #ebe6de; border-radius: 12px; }
+.portal .mx-options button:hover { border-color: #ffc79c; }
+.portal .mx-options button span { background: #f7f3ec; border-radius: 99px; }
+.portal .mx-options button.is-picked { border-color: #f58634; background: #fff7f0; }
+.portal .mx-options button.is-picked span { background: #f58634; }
+.portal .mx-grid button.is-current { background: #16161d; color: #fff; border-color: #16161d; }
+.portal .mx-facts > * { background: #f7f3ec; border: 0; border-radius: 12px; }
+
+/* Challenge game */
+.portal .gm-stats { background: #16161d; border-radius: 16px; }
+.portal .gm-programs button { border: 0; border-radius: 14px; background: #fff; }
+.portal .gm-programs button.is-active, .portal .gm-programs button[aria-pressed="true"] { outline: 2px solid #f58634; }
+.portal .gm-board, .portal .gm-report, .portal .gm-final { border: 0; border-radius: 16px; }
+.portal .gm-options button { border-color: #ebe6de; border-radius: 12px; }
+
+/* Cart drawer */
+.drawer { border-radius: 20px 0 0 20px; font-family: "Inter Tight", var(--font); }
+.drawer__head { border-bottom: 0; padding: 24px; }
+.drawer__head h2 { font-size: 24px; font-weight: 400; letter-spacing: -0.03em; }
+.drawer__list li { border-color: #ebe6de; }
+.drawer__list img { border-radius: 10px; }
+.drawer__foot { background: #f7f3ec; border-top: 0; margin: 0 12px 12px; border-radius: 16px; padding: 18px; }
+.drawer__coupon input { border-radius: 999px; border: 1px solid #ebe6de; background: #fff; }
+.drawer__total strong { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.drawer .btn--primary { background: #16161d; border-radius: 999px; min-height: 50px; border: 0; }
+.drawer .btn--primary:hover { background: #2c2c36; }
+.drawer__bonus { background: #e7f6ec; border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.drawer-backdrop { background: rgba(22, 22, 29, .45); }

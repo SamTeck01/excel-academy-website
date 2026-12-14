@@ -159,7 +159,7 @@ export function CartDrawer() {
               ))}
             </ul>
             <div className="drawer__foot">
-              {total >= 100000 && <p className="drawer__bonus">🎁 This order earns ₦3,500 off your next purchase.</p>}
+              {total >= 100000 && <p className="drawer__bonus">This order earns ₦3,500 off your next purchase.</p>}
               <form className="drawer__coupon" onSubmit={(e) => { e.preventDefault(); applyCoupon(); }}>
                 <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" />
                 <button type="submit" className="pill-btn" disabled={!code.trim()}>Apply</button>
