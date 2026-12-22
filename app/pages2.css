@@ -284,3 +284,16 @@
 .focus .auth-page__card h1, .focus h1 { font-weight: 400; letter-spacing: -0.035em; }
 .focus .auth-form input { background: var(--bg-page); border-color: transparent; }
 .focus .auth-switch { color: #c25e14; }
+
+/* "Lesson videos are temporarily unavailable" */
+.vnote { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; background: var(--primary-tint); color: var(--ink); }
+.vnote__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--primary-text); }
+.vnote strong { display: block; font-size: 16px; font-weight: 500; line-height: 1.35; }
+.vnote p { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.vnote a { font-size: 14px; font-weight: 500; color: var(--primary-text); text-decoration: underline; text-underline-offset: 3px; }
+.vnote--bar { margin-bottom: 20px; }
+.vnote--buy { margin: 0 0 14px; padding: 14px; }
+.vnote--player { flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: min(56vw, 440px); padding: 32px 24px; }
+.vnote--player .vnote__icon { width: 56px; height: 56px; border-radius: 16px; }
+.vnote--player strong { font-size: 21px; }
+.vnote--player p { max-width: 460px; margin: 8px auto 12px; font-size: 15px; }

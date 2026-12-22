@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/client";
 import { siteUrl } from "@/lib/hosts";
+import { VideoNotice } from "@/components/VideoNotice";
 import { useNotifications } from "@/lib/useApi";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
@@ -135,7 +136,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </a>
           </div>
         </header>
-        <main className="portal__content">{children}</main>
+        <main className="portal__content">
+          {(path === "/dashboard" || path.startsWith("/dashboard/courses")) && <VideoNotice kind="bar" />}
+          {children}
+        </main>
       </div>
 
       <nav className="portal__tabs" aria-label="Main">

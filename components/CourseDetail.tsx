@@ -2,6 +2,7 @@ import { API, type Course, levelKey, levelLabel, naira, packageOf, programmeOf, 
 import { BuyButtons } from "@/components/BuyBox";
 import { CourseTabs, type Lesson, type Review } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
+import { VideoNotice } from "@/components/VideoNotice";
 import { CourseImage } from "@/components/site/CourseCard";
 
 export type Detail = Course & { lessons: Lesson[] };
@@ -81,6 +82,7 @@ export function CourseDetail({ c, reviews, inApp }: { c: Detail; reviews: Review
               <strong>{c.isFree ? "Free" : naira(c.price)}</strong>
               {oldPrice > 0 && <s>{naira(oldPrice)}</s>}
             </div>
+            {videos > 0 && <VideoNotice kind="buy" />}
             <BuyButtons course={c} />
             <p className="cd2__fine"><Icon name="secure" size={14} /> Secure payment with Paystack. Works on the website and the app.</p>
           </div>

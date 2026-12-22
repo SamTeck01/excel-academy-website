@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useStore } from "@/lib/client";
 import { Icon } from "@/components/Icon";
+import { VideoNotice, VIDEOS_DOWN } from "@/components/VideoNotice";
 
 type Module = { _id: string; module_name: string; firebase_id: string; hasVideo?: boolean };
 type Lesson = { _id: string; lesson_name: string; modules: Module[] };
@@ -95,22 +96,24 @@ export default function LearnPage({ params }: { params: { id: string } }) {
         <div className="lp2__main">
           {current && (
             <>
-              <video
-                key={current._id}
-                ref={video}
-                className="lp2__video"
-                src={current.firebase_id}
-                controls
-                playsInline
-                preload="metadata"
-                controlsList="nodownload"
-                onContextMenu={(e) => e.preventDefault()}
-                onEnded={() => { markDone(current); go(1); }}
-                onTimeUpdate={(e) => {
-                  const v = e.currentTarget;
-                  if (v.duration && v.currentTime / v.duration > 0.9) markDone(current);
-                }}
-              />
+              {VIDEOS_DOWN ? <VideoNotice kind="player" /> : (
+                <video
+                  key={current._id}
+                  ref={video}
+                  className="lp2__video"
+                  src={current.firebase_id}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  controlsList="nodownload"
+                  onContextMenu={(e) => e.preventDefault()}
+                  onEnded={() => { markDone(current); go(1); }}
+                  onTimeUpdate={(e) => {
+                    const v = e.currentTarget;
+                    if (v.duration && v.currentTime / v.duration > 0.9) markDone(current);
+                  }}
+                />
+              )}
               <div className="lp2__head">
                 <div>
                   {section && <span className="lp2__eyebrow">{section.lesson_name} · Lesson {idx + 1} of {playable.length}</span>}
