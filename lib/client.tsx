@@ -27,6 +27,8 @@ const fs = getFirestore(app);
 
 /** Calls the Excel Academy API as the signed-in student. */
 export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+  // Old purchases come back before courses are listed or paid for, so nobody pays twice.
+  if (auth.currentUser && /^\/(students\/my-courses|payment\/initialize-payment)/.test(path)) await restoreOldPurchases(auth.currentUser.uid);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (auth.currentUser) headers.Authorization = "Bearer " + (await auth.currentUser.getIdToken());
   let res: Response;
@@ -57,6 +59,27 @@ export const authError = (e: unknown) =>
     "auth/user-disabled": "This account has been deactivated. Contact Excel Academy for help.",
     "auth/operation-not-allowed": "This sign-in method isn't available. Use email and password.",
   }) as Record<string, string>)[(e as { code?: string }).code || ""] ?? `Something went wrong (${(e as { code?: string }).code || "unknown"}). Please try again.`;
+
+const claims = new Map<string, Promise<void>>();
+/**
+ * Gives back courses bought on the old website, matched by email. The app does
+ * the same at sign-in. Runs once per visit; claiming again is harmless, and a
+ * failed try is repeated the next time the course list loads.
+ */
+function restoreOldPurchases(uid: string) {
+  let p = claims.get(uid);
+  if (!p) {
+    p = api("/students/recovery/claim", { method: "POST" }).then(
+      () => {},
+      (e) => {
+        // "Nothing to restore" is the normal answer for new students.
+        if (!/No previous purchases|no longer exist|another account|no email/i.test((e as Error).message)) claims.delete(uid);
+      },
+    );
+    claims.set(uid, p);
+  }
+  return p;
+}
 
 /** The same profile document the app creates at sign-up. */
 async function ensureProfile(user: User, name?: string) {
