@@ -28,7 +28,7 @@ export function Footer() {
           <div className="ft__col">
             <h4>Courses</h4>
             <ul>
-              {MENU_BODIES.slice(0, 8).map(([code]) => (
+              {MENU_BODIES.slice(0, 9).map(([code]) => (
                 <li key={code}><a href={`/courses/${code.toLowerCase()}`}>{code} courses</a></li>
               ))}
               <li><a href="/courses">All courses</a></li>

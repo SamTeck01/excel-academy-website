@@ -4,11 +4,12 @@ export const MENU_BODIES = [
   ["ICAN", "Chartered Accountants of Nigeria"],
   ["ACCA", "Chartered Certified Accountants"],
   ["CITN", "Chartered Institute of Taxation"],
+  ["CIS", "Chartered Institute of Stockbrokers"],
+  ["ICSAN", "Chartered Governance Institute"],
   ["CIBN", "Chartered Institute of Bankers"],
   ["ANAN", "National Accountants of Nigeria"],
   ["CIMA", "Management Accountants"],
   ["CFA", "Chartered Financial Analyst"],
-  ["CIS", "Chartered Institute of Stockbrokers"],
   ["JUPEB", "Pre-degree foundation"],
   ["PD", "Professional development"],
 ] as const;

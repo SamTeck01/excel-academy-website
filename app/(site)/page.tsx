@@ -29,6 +29,7 @@ const EXAMS: [string, string][] = [
   ["ACCA", "ACCA: Certified Accountants"],
   ["CITN", "CITN: Chartered Taxation"],
   ["CIS", "CIS: Stockbrokers"],
+  ["ICSAN", "ICSAN: Chartered Governance"],
   ["CIBN", "CIBN: Chartered Bankers"],
   ["ANAN", "ANAN: National Accountants"],
   ["CIMA", "CIMA: Management Accountants"],

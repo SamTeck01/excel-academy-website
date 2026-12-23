@@ -33,7 +33,7 @@ export function Navbar() {
 
   return (
     <>
-      <div className="promo">Video lectures, notes, past questions and mock exams for ICAN, ACCA &amp; CITN, all in one place</div>
+      <div className="promo">Online classes for professional exams: ICAN, ACCA, CITN, CIS, ICSAN and more</div>
       <header className={`nv${scrolled || open ? " is-scrolled" : ""}`}>
         <div className="ds-container nv__inner">
           <a href="/" className="nv__logo" aria-label="Excel Academy home">
@@ -55,9 +55,9 @@ export function Navbar() {
                 ))}
                 <div className="nv__mega-aside">
                   <div style={{ display: "grid", gap: 8 }}>
-                    <Icon name="exam" size={26} />
-                    <strong>Practise with real mock exams</strong>
-                    <p>Timed papers, instant marking and worked answers.</p>
+                    <Icon name="cap" size={26} />
+                    <strong>Everything you need to pass</strong>
+                    <p>Expert lessons, summary notes, solved past questions, tutor support and mock exams.</p>
                   </div>
                   <a href="/courses" className="ds-btn ds-btn--primary ds-btn--sm">All courses</a>
                 </div>
