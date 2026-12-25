@@ -8,7 +8,7 @@ import {
   LockIcon, Logout01Icon, Mail01Icon, Medal01Icon, Menu01Icon, Menu02Icon, Mortarboard01Icon, NewTwitterIcon, Note01Icon, NoteEditIcon,
   Notification01Icon, PlayCircleIcon, QuoteDownIcon, Remove01Icon, School01Icon, Search01Icon, SecurityCheckIcon, Settings01Icon,
   ShoppingBag02Icon, SmartPhone01Icon, StarIcon, Target02Icon, Task01Icon, Tick02Icon, TimeQuarterPassIcon, UserGroupIcon, UserIcon,
-  Video01Icon, Wallet01Icon, WhatsappIcon, YoutubeIcon,
+  ShoppingCartAdd01Icon, ShoppingCartCheck01Icon, TiktokIcon, Video01Icon, Wallet01Icon, WhatsappIcon, YoutubeIcon,
 } from "@hugeicons/core-free-icons";
 
 /** The site's icon set (Hugeicons), referenced by name so server pages can use it too. */
@@ -24,6 +24,7 @@ const SET = {
   bell: Notification01Icon, play: PlayCircleIcon, quote: QuoteDownIcon, school: School01Icon, search: Search01Icon,
   secure: SecurityCheckIcon, settings: Settings01Icon, bag: ShoppingBag02Icon, mobile: SmartPhone01Icon, star: StarIcon,
   target: Target02Icon, exam: Task01Icon, tick: Tick02Icon, timer: TimeQuarterPassIcon, users: UserGroupIcon, user: UserIcon,
+  cartAdd: ShoppingCartAdd01Icon, cartDone: ShoppingCartCheck01Icon, tiktok: TiktokIcon,
   video: Video01Icon, wallet: Wallet01Icon, whatsapp: WhatsappIcon, youtube: YoutubeIcon,
 } satisfies Record<string, IconSvgElement>;
 

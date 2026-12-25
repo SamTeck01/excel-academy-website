@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WordReveal } from "@/components/site/WordReveal";
 import { Wave } from "@/components/site/Wave";
-import { STATS } from "@/lib/content";
+import { STATS, TESTIMONIALS } from "@/lib/content";
 
 export const metadata: Metadata = { title: "About us | Excel Academy", description: "Excel Academy is the leading online tuition provider for ICAN, ACCA, CIMA, CITN and other Accounting & Finance professional programmes." };
 
@@ -51,6 +51,20 @@ export default function Page() {
             <blockquote>“Every day at Excel Academy is a blessing with the active learners and talented staff members around.”</blockquote>
             <figcaption>The Excel Academy team</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="pg-sec" id="stories">
+        <div className="ds-container">
+          <WordReveal className="lp-h2" text="Student stories" />
+          <div className="pg-stories">
+            {TESTIMONIALS.map((t) => (
+              <figure key={t.name} className="pg-value" data-reveal>
+                <blockquote>{t.quote}</blockquote>
+                <figcaption><strong>{t.name}</strong><small>{t.batch}</small></figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getCatalogue, programmeOf } from "@/lib/catalogue";
-import { FAQS, TESTIMONIALS } from "@/lib/content";
+import { FAQS, HOME_REVIEWS } from "@/lib/content";
 import { Icon, type IconName } from "@/components/Icon";
 import { CtaLink } from "@/components/CtaLink";
 import { Faq } from "@/components/site/Faq";
@@ -42,7 +42,7 @@ export default async function Page() {
   // One standout course from each of the three biggest exam bodies.
   const popular = ["ICAN", "ACCA", "CITN"].map((k) => ready.find((c) => programmeOf(c) === k)).filter(Boolean) as typeof ready;
   const exams = EXAMS.map(([code, name]) => ({ code, name, count: courses.filter((c) => programmeOf(c) === code).length }));
-  const reviews = TESTIMONIALS.slice(0, 2);
+  const reviews = HOME_REVIEWS;
 
   return (
     <main className="lp">

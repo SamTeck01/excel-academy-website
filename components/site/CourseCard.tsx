@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type Course, levelLabel, naira, programmeOf, thumb } from "@/lib/catalogue";
 import { useStore } from "@/lib/client";
+import { CartButton } from "./CartButton";
 import { Icon } from "@/components/Icon";
 
 /** One colour per exam body, so a grid of covers reads at a glance. */
@@ -75,7 +76,10 @@ export function CourseCard({ c }: { c: Course }) {
             {c.isFree ? "Free" : naira(c.price)}
             {!!c.cancelPrice && c.cancelPrice > c.price && <s>{naira(c.cancelPrice)}</s>}
           </span>
-          <a href={href} className="crd__go" aria-label={mine ? "Continue learning" : "View course"}><Icon name="arrow" size={18} /></a>
+          <span className="crd__acts">
+            <CartButton c={c} />
+            <a href={href} className="crd__go" aria-label={mine ? "Continue learning" : "View course"}><Icon name="arrow" size={18} /></a>
+          </span>
         </div>
       </div>
     </article>
@@ -95,7 +99,10 @@ export function PhotoCard({ c }: { c: Course }) {
       </a>
       <h3 className="pcard__title"><a href={href}>{c.title}</a></h3>
       <p className="pcard__price tabular">{c.isFree ? "Free" : naira(c.price)}</p>
-      <a href={href} className="pill pill--line">{mine ? "Continue learning" : "View course"}</a>
+      <div className="pcard__acts">
+        <a href={href} className="pill pill--line">{mine ? "Continue learning" : "View course"}</a>
+        <CartButton c={c} />
+      </div>
     </article>
   );
 }

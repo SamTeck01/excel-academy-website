@@ -149,7 +149,7 @@ export function CartDrawer() {
             <ul className="drawer__list">
               {items.map((c) => (
                 <li key={c.id}>
-                  <img src={thumb(c)} alt="" />
+                  <img src={thumb(c)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/img/hero.webp"; }} />
                   <div>
                     <strong>{c.title}</strong>
                     <span>{naira(c.price)}</span>

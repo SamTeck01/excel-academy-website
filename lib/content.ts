@@ -10,7 +10,11 @@ export const TESTIMONIALS: Testimonial[] = [
   { quote: "My investment of 10k was worth it ooo, I aced Case Study. I attempted it for the first time and I passed with God's help through Mr Ahmed. Thank you very much.", photo: "/img/testimonials/s7.jpg", name: "Lasisi Rasheedat, ACA", batch: "May 2022 Batch" },
   { quote: "Thank you so much for the online coaching and exam guide. I passed Case Study and I'm now a qualified Chartered Accountant. Thank you so much Mr Ahmed.", photo: "/img/testimonials/s8.jpg", name: "Muyiwa Olubo, ACA", batch: "May 2022 Batch" },
   { quote: "I really appreciate you and the entire tutors of Excel Academy for your contributions towards my success. I'm so glad I passed PM at the 5th attempt.", photo: "/img/testimonials/s9.jpg", name: "Aladetuyi Ayodele, ACA", batch: "May 2022 Batch" },
+  { quote: "Thank you Excel Academy. I passed all my PT2 papers. The videos, study materials and live classes are very resourceful.", photo: "", name: "Ali Mahdi Sidi, ACTI", batch: "CITN, October 2024 Batch" },
 ];
+
+/** Home page picks: different exam bodies, not only ICAN. */
+export const HOME_REVIEWS = [TESTIMONIALS[0], TESTIMONIALS[TESTIMONIALS.length - 1]];
 
 export const FAQS: { q: string; a: string[] }[] = [
   { q: "Can I pass my exams using just Excel Academy?", a: ["Absolutely! Excel Academy provides the learning resources and support you need to prepare effectively for your professional examinations. Our courses include comprehensive lecture notes, video lectures, practice questions, past examination questions and mock examinations designed to help you understand key concepts and become familiar with the exam format.", "You can also benefit from tutor support, mock marking and personalised guidance to help you identify areas for improvement. Your success, however, depends on your consistency, commitment and how effectively you use these resources. We provide the tools and guidance; your dedication turns them into results."] },

@@ -10,6 +10,8 @@ export const MENU_BODIES = [
   ["ANAN", "National Accountants of Nigeria"],
   ["CIMA", "Management Accountants"],
   ["CFA", "Chartered Financial Analyst"],
+  ["CFE", "Certified Fraud Examiner"],
+  ["CPA", "Certified Public Accountant"],
   ["JUPEB", "Pre-degree foundation"],
   ["PD", "Professional development"],
 ] as const;

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { type Course, levelKey, levelLabel, naira, packageOf, thumb } from "@/lib/catalogue";
 import { useStore } from "@/lib/client";
+import { CartButton } from "./site/CartButton";
 
 const instructor = (c: Course) => (c.creator && c.creator !== "wordpress-import" ? c.creator : "Admin");
 
@@ -28,9 +29,12 @@ export function CourseCard({ c, programme }: { c: Course; programme: string }) {
       <div className="fcard__by">
         <img src="/img/logo.webp" alt="" width={20} height={15} /> By {instructor(c)} in {programme}
       </div>
+      <div className="fcard__acts">
       <a href={mine ? `/learn/${c.id}` : `/course/${c.id}`} className={`fcard__btn${mine ? " fcard__btn--owned" : !c.lessonCount ? " fcard__btn--soon" : ""}`}>
         {mine ? "Continue learning" : c.lessonCount ? "Enroll course" : "Coming soon"}
       </a>
+      <CartButton c={c} />
+      </div>
     </article>
   );
 }

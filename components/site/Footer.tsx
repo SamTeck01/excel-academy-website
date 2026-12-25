@@ -6,6 +6,7 @@ const SOCIAL: [IconName, string, string][] = [
   ["instagram", "Instagram", "https://instagram.com/excelacademy_online"],
   ["linkedin", "LinkedIn", "https://www.linkedin.com/company/excel-academy2021"],
   ["x", "X", "https://x.com/excelacademy001"],
+  ["tiktok", "TikTok", "https://www.tiktok.com/@excelacademy0"],
   ["youtube", "YouTube", "https://youtube.com/channel/UCj_yCLA8qK9Ye_EG31xARcw"],
 ];
 

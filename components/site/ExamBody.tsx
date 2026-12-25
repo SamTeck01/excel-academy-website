@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { type Course, levelKey, levelLabel, naira, packageOf } from "@/lib/catalogue";
 import { useStore } from "@/lib/client";
+import { CartButton } from "./CartButton";
 import { Icon } from "@/components/Icon";
 import { CourseImage } from "./CourseCard";
 
@@ -50,16 +51,19 @@ export function ExamBody({ courses, levels, code }: { courses: Course[]; levels:
                 const mine = owned.has(c.id) || c.owned;
                 const href = mine ? `/learn/${c.id}` : `/course/${c.id}`;
                 return (
-                  <a key={c.id} href={href} className="pcard" data-reveal>
-                    <span className="pcard__img"><CourseImage c={c} /><span className="pcard__tag">{mine ? "Enrolled" : code}</span></span>
-                    <span className="pcard__title">{c.title.replace(/\s*\((full|revision|premium)[^)]*\)/i, "")}</span>
+                  <article key={c.id} className="pcard" data-reveal>
+                    <a href={href} className="pcard__img" aria-label={c.title}><CourseImage c={c} /><span className="pcard__tag">{mine ? "Enrolled" : code}</span></a>
+                    <h3 className="pcard__title"><a href={href}>{c.title.replace(/\s*\((full|revision|premium)[^)]*\)/i, "")}</a></h3>
                     <span className="xb-meta">
                       {c.reviewCount > 0 && <span><Icon name="star" size={14} /> {Number(c.rating).toFixed(1)}</span>}
                       {c.lessonCount > 0 ? <span>{c.lessonCount} lesson{c.lessonCount === 1 ? "" : "s"}</span> : <span>Coming soon</span>}
                     </span>
                     <span className="pcard__price">{c.isFree ? "Free" : naira(c.price)}</span>
-                    <span className="pill pill--line">{mine ? "Continue learning" : "View course"}</span>
-                  </a>
+                    <div className="pcard__acts">
+                      <a href={href} className="pill pill--line">{mine ? "Continue learning" : "View course"}</a>
+                      <CartButton c={c} />
+                    </div>
+                  </article>
                 );
               })}
             </div>
