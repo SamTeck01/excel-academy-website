@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/client";
 import { siteUrl } from "@/lib/hosts";
 import { VideoNotice } from "@/components/VideoNotice";
+import { ConfirmEmail } from "@/components/app/ConfirmEmail";
 import { useNotifications } from "@/lib/useApi";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
@@ -137,6 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="portal__content">
+          {!path.startsWith("/learn") && <ConfirmEmail />}
           {(path === "/dashboard" || path.startsWith("/dashboard/courses")) && <VideoNotice kind="bar" />}
           {children}
         </main>

@@ -149,3 +149,12 @@
 /* Cart drawer on phones: nothing may push past the edge */
 .drawer__foot { grid-template-columns: minmax(0, 1fr); }
 .drawer__coupon input { min-width: 0; }
+
+/* Confirm your email */
+.confirm-email { margin-bottom: 16px; }
+.confirm-email h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
+.confirm-email p, .confirm-email label { margin: 0; color: var(--ink2); font-size: 15px; overflow-wrap: anywhere; }
+.confirm-email form { display: grid; gap: 12px; }
+.confirm-email__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.confirm-email input { width: 130px; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 18px; letter-spacing: 0.12em; background: #fff; color: inherit; }
+.confirm-email .auth-error { color: #b3261e; }
