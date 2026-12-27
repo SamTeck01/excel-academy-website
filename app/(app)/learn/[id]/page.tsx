@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useStore } from "@/lib/client";
 import { Icon } from "@/components/Icon";
-import { VideoNotice, VIDEOS_DOWN } from "@/components/VideoNotice";
+import { Materials, type CourseFile } from "@/components/Materials";
+import { VideoNotice } from "@/components/VideoNotice";
 
 type Module = { _id: string; module_name: string; firebase_id: string; hasVideo?: boolean };
 type Lesson = { _id: string; lesson_name: string; modules: Module[] };
-type Detail = { title: string; lessons: Lesson[]; completedModules?: string[]; progress?: number; owned?: boolean };
+type Detail = { title: string; lessons: Lesson[]; completedModules?: string[]; progress?: number; owned?: boolean; materials?: CourseFile[] };
 
 /**
  * Figma "Courses/ LMS": the lesson player. Video on the left, the course
@@ -19,7 +20,8 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     [error, setError] = useState(""),
     [current, setCurrent] = useState<Module | null>(null),
     [done, setDone] = useState<Set<string>>(new Set()),
-    [menuOpen, setMenuOpen] = useState(false);
+    [menuOpen, setMenuOpen] = useState(false),
+    [broken, setBroken] = useState("");
   const video = useRef<HTMLVideoElement>(null);
 
   const all = useMemo(() => (course?.lessons || []).flatMap((l) => l.modules), [course]);
@@ -55,7 +57,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
   };
   const go = (step: number) => {
     const next = playable[idx + step];
-    if (next) setCurrent(next);
+    if (next) { setCurrent(next); setBroken(""); }
   };
 
   if (ready && !user) return <main className="container section"><p className="store-empty">Log in to watch this course.</p></main>;
@@ -72,8 +74,17 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     return (
       <main className="container section store-empty">
         <h1>{course.title}</h1>
-        <p>You haven't enrolled in this course yet.</p>
-        <a className="btn btn--primary" href={`/course/${params.id}`}>See the course</a>
+        {course.owned ? (
+          <>
+            <p>The videos for this course are still being uploaded.</p>
+            <Materials files={course.materials} />
+          </>
+        ) : (
+          <>
+            <p>You haven&apos;t enrolled in this course yet.</p>
+            <a className="btn btn--primary" href={`/course/${params.id}`}>See the course</a>
+          </>
+        )}
       </main>
     );
   }
@@ -96,7 +107,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
         <div className="lp2__main">
           {current && (
             <>
-              {VIDEOS_DOWN ? <VideoNotice kind="player" /> : (
+              {broken === current._id ? <VideoNotice lesson={`${course.title} - ${current.module_name}`} onRetry={() => setBroken("")} /> : (
                 <video
                   key={current._id}
                   ref={video}
@@ -107,6 +118,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
                   preload="metadata"
                   controlsList="nodownload"
                   onContextMenu={(e) => e.preventDefault()}
+                  onError={() => setBroken(current._id)}
                   onEnded={() => { markDone(current); go(1); }}
                   onTimeUpdate={(e) => {
                     const v = e.currentTarget;
@@ -129,6 +141,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
               </div>
             </>
           )}
+          <Materials files={course.materials} />
           <a className="lp2__mock" href={`/dashboard/mock-exams/${params.id}`}>
             <span><Icon name="exam" size={20} /></span>
             <span><strong>Ready to test yourself?</strong><small>Take this course&apos;s timed mock exam.</small></span>
@@ -147,7 +160,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
                 {l.modules.map((m) => {
                   const st = done.has(m._id) ? "done" : m._id === current?._id ? "now" : "todo";
                   return (
-                    <button key={m._id} className={`lp2__item is-${st}`} disabled={!m.firebase_id} onClick={() => { setCurrent(m); setMenuOpen(false); }}>
+                    <button key={m._id} className={`lp2__item is-${st}`} disabled={!m.firebase_id} onClick={() => { setCurrent(m); setBroken(""); setMenuOpen(false); }}>
                       <span className="lp2__dot"><Icon name={st === "done" ? "tick" : m.firebase_id ? "play" : "file"} size={12} /></span>
                       <span>{m.module_name}{!m.firebase_id && <small style={{ display: "block", color: "var(--muted)" }}>Coming soon</small>}</span>
                     </button>

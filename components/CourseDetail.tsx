@@ -1,11 +1,11 @@
 import { API, type Course, levelKey, levelLabel, naira, packageOf, programmeOf, thumb } from "@/lib/catalogue";
 import { BuyButtons } from "@/components/BuyBox";
+import { Materials, type CourseFile } from "@/components/Materials";
 import { CourseTabs, type Lesson, type Review } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
-import { VideoNotice } from "@/components/VideoNotice";
 import { CourseImage } from "@/components/site/CourseCard";
 
-export type Detail = Course & { lessons: Lesson[] };
+export type Detail = Course & { lessons: Lesson[]; materials?: CourseFile[] };
 
 export async function loadCourse(id: string) {
   const [d, r] = await Promise.all([
@@ -70,6 +70,7 @@ export function CourseDetail({ c, reviews, inApp }: { c: Detail; reviews: Review
               </>
             )}
           </section>
+          {!!c.materials?.length && <section className="cd2__card"><Materials files={c.materials} /></section>}
           <section className="cd2__card">
             <CourseTabs lessons={lessons} reviews={reviews} title={c.title} />
           </section>
@@ -82,7 +83,6 @@ export function CourseDetail({ c, reviews, inApp }: { c: Detail; reviews: Review
               <strong>{c.isFree ? "Free" : naira(c.price)}</strong>
               {oldPrice > 0 && <s>{naira(oldPrice)}</s>}
             </div>
-            {videos > 0 && <VideoNotice kind="buy" />}
             <BuyButtons course={c} />
             <p className="cd2__fine"><Icon name="secure" size={14} /> Secure payment with Paystack. Works on the website and the app.</p>
           </div>

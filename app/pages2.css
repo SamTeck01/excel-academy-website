@@ -44,6 +44,9 @@
   width: 100%; font: inherit; font-size: 15px; font-weight: 400; color: var(--ink); background: var(--bg-page); border: 1px solid transparent; border-radius: 10px; padding: 12px 14px; min-height: 46px;
 }
 .pg-form textarea { resize: vertical; }
+/* Sign-in boxes sit on the page colour, so they are white with an outline you can see. */
+.auth-field input { background: #fff; border-color: #a59b8f; }
+.auth-field input:hover { border-color: var(--ink-2); }
 .pg-form :is(input, select, textarea):focus, .auth-field input:focus { outline: none; border-color: #f58634; background: #fff; box-shadow: 0 0 0 3px rgba(245, 134, 52, .18); }
 .pg-form .pill { justify-self: start; }
 .pg-form__err { margin: 0; color: #b42318; font-size: 14px; }
@@ -282,10 +285,10 @@
 .btn--ghost { border-radius: 999px; border-color: #16161d; color: #16161d; }
 .focus .auth-page__card { border-radius: 24px; box-shadow: none; }
 .focus .auth-page__card h1, .focus h1 { font-weight: 400; letter-spacing: -0.035em; }
-.focus .auth-form input { background: var(--bg-page); border-color: transparent; }
+.vnote__acts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin-top: 14px; }
 .focus .auth-switch { color: #c25e14; }
 
-/* "Lesson videos are temporarily unavailable" */
+/* One video that will not play */
 .vnote { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; background: var(--primary-tint); color: var(--ink); }
 .vnote__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--primary-text); }
 .vnote strong { display: block; font-size: 16px; font-weight: 500; line-height: 1.35; }
@@ -322,3 +325,17 @@
 .pg-invite { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; justify-content: center; }
 .pg-invite__app { margin: 28px auto 0; max-width: 46ch; font-size: 15px; line-height: 1.5; color: #5f5a55; }
 .pg-invite__app button { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #a8450a; text-decoration: underline; cursor: pointer; }
+
+/* Course materials: files students can open or save. */
+.mats { background: #fff; border-radius: 16px; padding: 16px 18px 8px; text-align: left; min-width: 0; }
+.mats h2 { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 4px; }
+.mats ul { list-style: none; margin: 0; padding: 0; }
+.mats li + li { border-top: 1px solid var(--border); }
+.mats li > * { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--ink); text-decoration: none; }
+.mats a:hover strong { text-decoration: underline; }
+.mats__icon { width: 38px; height: 38px; border-radius: 12px; background: #fff3e8; color: #c25e14; display: grid; place-items: center; flex: none; }
+.mats__text { flex: 1; min-width: 0; display: grid; }
+.mats__text strong { font-weight: 500; overflow-wrap: anywhere; }
+.mats__text small { color: var(--ink-2); font-size: 13px; }
+.cd2__card .mats { padding: 0; }
+@media (max-width: 640px) { .lp2 .mats { margin-inline: 12px; } }
