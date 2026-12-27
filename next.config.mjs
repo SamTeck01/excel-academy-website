@@ -4,7 +4,11 @@ export default {
   // Old WordPress/static addresses keep working.
   // The API is reached through this domain: Render's own address is blocked on some Nigerian networks.
   async rewrites() {
-    return [{ source: "/api/:path*", destination: "https://excel-academy-api-deic.onrender.com/api/:path*" }];
+    return [
+      { source: "/api/:path*", destination: "https://excel-academy-api-deic.onrender.com/api/:path*" },
+      // The phone app as a web page, for trying it on an iPhone. Built from the app's own code.
+      { source: "/iphone", destination: "/iphone/index.html" },
+    ];
   },
   async redirects() {
     return [
