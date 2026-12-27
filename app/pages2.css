@@ -317,3 +317,8 @@
 .pg-stories small { color: var(--muted); }
 @media (max-width: 860px) { .xb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .xb-grid .pcard__acts { margin: 8px 4px 0; gap: 4px; } .xb-grid .pcard__acts .pill { margin-inline: 0; } }
+
+/* Invite page */
+.pg-invite { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; justify-content: center; }
+.pg-invite__app { margin: 28px auto 0; max-width: 46ch; font-size: 15px; line-height: 1.5; color: #5f5a55; }
+.pg-invite__app button { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #a8450a; text-decoration: underline; cursor: pointer; }

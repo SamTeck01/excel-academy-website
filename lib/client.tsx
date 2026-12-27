@@ -38,8 +38,26 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
     throw new Error("No internet connection - check your network and try again.");
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || body.status === "fail" || body.status === "error") throw new Error(body.message || `Something went wrong (${res.status})`);
+  if (!res.ok || body.status === "fail" || body.status === "error") throw Object.assign(new Error(body.message || `Something went wrong (${res.status})`), { status: res.status });
   return body as T;
+}
+
+/** Who invited this visitor (from /invite/{id}), kept until they have an account. */
+const INVITE = "ea-invite";
+async function claimInvite() {
+  try {
+    const link = localStorage.getItem(INVITE);
+    if (!link) return;
+    try {
+      await api("/referrals/claim", { method: "POST", body: JSON.stringify({ referrerUid: link }) });
+    } catch (e) {
+      // Not a new account, already used, or not a real link: nothing to try again.
+      if (![400, 404, 409].includes((e as { status?: number }).status || 0)) return;
+    }
+    localStorage.removeItem(INVITE);
+  } catch {
+    /* no storage */
+  }
 }
 
 export const authError = (e: unknown) =>
@@ -142,6 +160,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const saved = JSON.parse(localStorage.getItem("ea-cart") || "[]");
       if (Array.isArray(saved)) setCart(saved);
     } catch {}
+    const invite = new URLSearchParams(location.search).get("invite");
+    if (invite && /^[A-Za-z0-9_-]{6,128}$/.test(invite)) {
+      try {
+        localStorage.setItem(INVITE, invite);
+      } catch {}
+    }
     // Back from a Google redirect sign-in: make sure the profile exists.
     getRedirectResult(auth).then((r) => r && ensureProfile(r.user)).catch(() => {});
     setStudent(rememberedStudent());
@@ -159,6 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setUser(u);
       setReady(true);
       if (u) {
+        claimInvite();
         const first = (u.displayName || u.email || "Student").split(/[\s@]/)[0];
         rememberStudent(first);
         setStudent(first);
