@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useStore } from "@/lib/client";
 import { useApi, useMyCourses, useNotifications } from "@/lib/useApi";
-import { type Course, naira, programmeOf, thumb } from "@/lib/catalogue";
+import { type Course, naira, programmeOf, NO_COVER, thumb } from "@/lib/catalogue";
 import { Empty, ErrorBox, Progress, Skeleton } from "@/components/app/ui";
 import { Icon } from "@/components/Icon";
 import type { ExamSummary } from "./mock-exams/page";
@@ -80,7 +80,7 @@ export default function DashboardHome() {
           <Skeleton h={260} />
         ) : current ? (
           <a className="db-continue" href={`/learn/${current.id}`}>
-            <img src={thumb(current)} alt="" onError={(e) => { e.currentTarget.src = "/img/dash-continue.webp"; }} />
+            <img src={thumb(current)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = NO_COVER; }} />
             <div className="db-continue__body">
               <span className="db-eyebrow">{pctOf(current) > 0 ? "Continue learning" : "Start learning"}</span>
               <h2>{current.title}</h2>
@@ -138,7 +138,7 @@ export default function DashboardHome() {
             <div className="db-picks">
               {picks.map((c) => (
                 <a key={c.id} href={`/dashboard/explore/${c.id}`} className="db-pick">
-                  <img src={thumb(c)} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = "/img/dash-continue.webp"; }} />
+                  <img src={thumb(c)} alt="" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = NO_COVER; }} />
                   <span><small>{programmeOf(c) === "PD" ? "Professional development" : programmeOf(c)}</small><strong>{c.title}</strong><em>{c.isFree ? "Free" : naira(c.price)}</em></span>
                 </a>
               ))}

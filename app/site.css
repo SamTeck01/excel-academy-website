@@ -82,9 +82,11 @@
 .crd:hover { transform: translateY(-4px); box-shadow: var(--sh-md); border-color: var(--border-strong); }
 .crd__cover { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-alt); }
 .crd__cover > * { transition: transform 400ms var(--ease); }
-.crd:hover .crd__cover > .cc, .crd:hover .crd__img { transform: scale(1.03); }
+.crd:hover .crd__img { transform: scale(1.03); }
 .crd__img { width: 100%; height: 100%; object-fit: cover; }
-.crd__badge { position: absolute; top: 12px; right: 12px; }
+.crd__badge { position: absolute; top: 12px; left: 12px; }
+/* Designed covers keep their object on the right, clear of the tag. */
+img[src*="/covers/"] { object-position: 78% 50%; }
 .crd__body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
 .crd__level { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .crd__title { font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -99,12 +101,6 @@
 .crd:hover .crd__go svg { transform: translateX(2px); }
 
 /* Designed cover (fallback when there's no image) */
-.cc { position: relative; height: 100%; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; overflow: hidden; }
-.cc__code { position: absolute; top: 16px; left: 18px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-.cc__title { font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; max-width: 78%; position: relative; z-index: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.cc__level { font-size: 12px; opacity: 0.7; position: relative; z-index: 1; }
-.cc__mark { position: absolute; right: -22px; top: -18px; width: 140px; height: 140px; }
-.cc--lg .cc__title { font-size: 28px; }
 
 /* ---------- Steps ---------- */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: s; position: relative; }

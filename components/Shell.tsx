@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { api, authError, useStore } from "@/lib/client";
 import { dashUrl } from "@/lib/hosts";
-import { naira, thumb } from "@/lib/catalogue";
+import { naira, NO_COVER, thumb } from "@/lib/catalogue";
 
 const NAV = [
   ["/", "Home"],
@@ -149,7 +149,7 @@ export function CartDrawer() {
             <ul className="drawer__list">
               {items.map((c) => (
                 <li key={c.id}>
-                  <img src={thumb(c)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/img/hero.webp"; }} />
+                  <img src={thumb(c)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = NO_COVER; }} />
                   <div>
                     <strong>{c.title}</strong>
                     <span>{naira(c.price)}</span>

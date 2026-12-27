@@ -55,8 +55,10 @@ export const levelLabel = (l: string) =>
 /** "Premium" courses are the Full package, "Revision" the Revision package. */
 export const packageOf = (title: string) => (/revision/i.test(title) ? "Revision package" : "Full package");
 export const naira = (n: number) => "₦" + Number(n || 0).toLocaleString("en-NG");
+/** Shown when a course picture is missing or does not load. */
+export const NO_COVER = "/covers/cap-sand.webp";
 export const thumb = (c: Pick<Course, "thumbnail">) =>
-  c.thumbnail && !/\/wp-content\/?$/.test(c.thumbnail) ? c.thumbnail : "/img/hero.webp";
+  c.thumbnail && !/\/wp-content\/?$/.test(c.thumbnail) ? c.thumbnail : NO_COVER;
 
 type LiveProgramme = { code: string; label: string; levels: string[] };
 /** Lays the dashboard's programme edits over the built-in list, in place. */
