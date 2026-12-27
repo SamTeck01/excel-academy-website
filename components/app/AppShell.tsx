@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { useStore } from "@/lib/client";
+import { fileUrl, useStore } from "@/lib/client";
 import { siteUrl } from "@/lib/hosts";
 import { ConfirmEmail } from "@/components/app/ConfirmEmail";
 import { useApi, useNotifications } from "@/lib/useApi";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
-  Award01Icon, BookOpen01Icon, BubbleChatIcon, Wallet01Icon, CustomerSupportIcon, Globe02Icon, Home01Icon, Logout01Icon, Menu01Icon, Notification03Icon, Search01Icon, ShoppingBag02Icon, Task01Icon, UserIcon,
+  Award01Icon, BookOpen01Icon, BubbleChatIcon, Calendar03Icon, Certificate01Icon, UserGroupIcon, Wallet01Icon, CustomerSupportIcon, Globe02Icon, Home01Icon, Logout01Icon, Menu01Icon, Notification03Icon, Search01Icon, ShoppingBag02Icon, Task01Icon, UserIcon,
 } from "@hugeicons/core-free-icons";
 
 type Item = { href: string; label: string; icon: IconSvgElement; match?: (p: string) => boolean };
@@ -22,6 +22,9 @@ const I = {
   help: CustomerSupportIcon,
   chat: BubbleChatIcon,
   refer: Wallet01Icon,
+  groups: UserGroupIcon,
+  awards: Certificate01Icon,
+  date: Calendar03Icon,
   bell: Notification03Icon,
   user: UserIcon,
   cart: ShoppingBag02Icon,
@@ -37,6 +40,9 @@ const NAV: Item[] = [
   { href: "/dashboard/mock-exams", label: "Mock exams", icon: I.exam },
   { href: "/dashboard/challenges", label: "Challenges", icon: I.game },
   { href: "/dashboard/chat", label: "Ask a tutor", icon: I.chat },
+  { href: "/dashboard/groups", label: "Study groups", icon: I.groups },
+  { href: "/dashboard/exam", label: "Exam date", icon: I.date },
+  { href: "/dashboard/awards", label: "Achievements", icon: I.awards },
   { href: "/dashboard/refer", label: "Refer and earn", icon: I.refer },
   { href: "/dashboard/notifications", label: "Notifications", icon: I.bell },
   { href: "/dashboard/help", label: "Help & support", icon: I.help },
@@ -77,6 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const notes = useNotifications();
   // No chat yet answers 404, which simply means nothing to read.
   const chat = useApi<number>(user && !path.startsWith("/dashboard/chat") ? `/chat/conversations/${user.uid}` : null, (b) => b.data?.unreadForStudent || 0);
+  const talks = useApi<number>(user && !path.startsWith("/dashboard/chat") ? "/admin-chat/threads" : null, (b) => b.data?.unreadTotal || 0);
   const [q, setQ] = useState("");
   const [more, setMore] = useState(false);
   useEffect(() => {
@@ -109,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (elsewhere) return <Elsewhere name={elsewhere} />;
 
   const unread = notes.data?.unread || 0;
-  const replies = path.startsWith("/dashboard/chat") ? 0 : chat.data || 0;
+  const replies = path.startsWith("/dashboard/chat") ? 0 : (chat.data || 0) + (talks.data || 0);
   const name = user.displayName || user.email?.split("@")[0] || "Student";
 
   return (
@@ -120,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>Excel Academy</span>
         </a>
         <a href="/dashboard/account" className="portal__me">
-          <span className="portal__me-av">{user.photoURL ? <img src={user.photoURL} alt="" /> : name[0]?.toUpperCase()}</span>
+          <span className="portal__me-av">{user.photoURL ? <img src={fileUrl(user.photoURL)} alt="" /> : name[0]?.toUpperCase()}</span>
           <span><strong>{name}</strong><small>{user.email}</small></span>
         </a>
         <nav className="portal__nav">
@@ -133,11 +140,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </a>
           ))}
         </nav>
-        <div className="portal__help">
-          <strong>Need help with a topic?</strong>
-          <span>Send a question, a photo or a PDF.</span>
-          <a href="/dashboard/chat">Ask a tutor</a>
-        </div>
         <div className="portal__side-foot">
           <a href={siteUrl("/")}><Icon d={I.site} /><span>Excel Academy website</span></a>
           <button type="button" onClick={async () => { await logout(); location.href = siteUrl("/"); }}>
@@ -165,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {cart.length > 0 && <b className="portal__count">{cart.length}</b>}
             </button>
             <a href="/dashboard/account" className="portal__avatar" aria-label="Account">
-              {user.photoURL ? <img src={user.photoURL} alt="" /> : <span>{name[0]?.toUpperCase()}</span>}
+              {user.photoURL ? <img src={fileUrl(user.photoURL)} alt="" /> : <span>{name[0]?.toUpperCase()}</span>}
             </a>
           </div>
         </header>

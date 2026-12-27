@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, auth, useStore } from "@/lib/client";
 import { clock, keepPlace, lastWatched, placeIn, sendPlace } from "@/lib/resume";
 import { Icon } from "@/components/Icon";
+import { CourseNotes } from "@/components/app/CourseNotes";
+import { CourseReviews } from "@/components/app/CourseReviews";
 import { Materials, type CourseFile } from "@/components/Materials";
 import { VideoNotice } from "@/components/VideoNotice";
 
@@ -23,7 +25,8 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     [done, setDone] = useState<Set<string>>(new Set()),
     [menuOpen, setMenuOpen] = useState(false),
     [broken, setBroken] = useState(""),
-    [from, setFrom] = useState(0);
+    [from, setFrom] = useState(0),
+    [tab, setTab] = useState<"notes" | "reviews">("notes");
   const kept = useRef(0);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -85,6 +88,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     setCurrent(m);
     setBroken("");
   };
+  useEffect(() => { if (location.hash === "#reviews") setTab("reviews"); }, []);
   const askAbout = () => {
     if (!current || !course) return;
     keep(video.current, true);
@@ -192,6 +196,16 @@ export default function LearnPage({ params }: { params: { id: string } }) {
             </>
           )}
           <Materials files={course.materials} />
+          <section className="cn" id="notes">
+            <div className="p-tabs" role="tablist" aria-label="Notes and reviews">
+              <button role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "is-active" : undefined} onClick={() => setTab("notes")}>My notes</button>
+              <button role="tab" aria-selected={tab === "reviews"} className={tab === "reviews" ? "is-active" : undefined} onClick={() => setTab("reviews")}>Reviews</button>
+            </div>
+            {tab === "notes"
+              ? <CourseNotes courseId={params.id} title={course.title} position={() => (video.current && !broken ? video.current.currentTime : null)}
+                  onSeek={(s) => { const v = video.current; if (v) { v.currentTime = s; v.scrollIntoView({ behavior: "smooth", block: "center" }); v.play().catch(() => {}); } }} />
+              : <CourseReviews courseId={params.id} />}
+          </section>
           <a className="lp2__mock" href={`/dashboard/mock-exams/${params.id}`}>
             <span><Icon name="exam" size={20} /></span>
             <span><strong>Ready to test yourself?</strong><small>Take this course&apos;s timed mock exam.</small></span>

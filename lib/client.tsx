@@ -6,12 +6,27 @@
 import { initializeApp, getApps } from "firebase/app";
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
+  EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail,
   signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, updateProfile, signOut, type User,
 } from "firebase/auth";
 import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore/lite";
 export { updateProfile };
 export const profileRef = (uid: string) => doc(fs, "users", uid);
 export { setDoc };
+export const readProfile = async (uid: string) => (await getDoc(profileRef(uid))).data() as Record<string, string | null | undefined> | undefined;
+/** Changing a login needs the password again. */
+const prove = (password: string) => reauthenticateWithCredential(auth.currentUser!, EmailAuthProvider.credential(auth.currentUser!.email!, password));
+export async function changePassword(old: string, next: string) {
+  await prove(old);
+  await updatePassword(auth.currentUser!, next);
+}
+/** The email only changes once the student opens the link sent to it. */
+export async function changeEmail(email: string, password: string) {
+  await prove(password);
+  await verifyBeforeUpdateEmail(auth.currentUser!, email);
+}
+/** Files the API hosts, through this domain: its own address is blocked on some networks. */
+export const fileUrl = (url: string) => url.replace(/^https:\/\/excel-academy-api-deic\.onrender\.com\/api\//, "/api/");
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { API, type Course } from "./catalogue";
 import { dashUrl, forgetStudent, onWebsite, rememberStudent, rememberedStudent } from "./hosts";

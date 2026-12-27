@@ -4,6 +4,8 @@ import { useStore } from "@/lib/client";
 import { useApi, useMyCourses, useNotifications } from "@/lib/useApi";
 import { type Course, naira, programmeOf, NO_COVER, smallThumb } from "@/lib/catalogue";
 import { Empty, ErrorBox, Progress, Skeleton } from "@/components/app/ui";
+import { daysTo, examTitle, type Exam } from "@/lib/exam";
+import { NewsPopup } from "@/components/app/NewsPopup";
 import { Icon } from "@/components/Icon";
 import type { ExamSummary } from "./mock-exams/page";
 
@@ -28,6 +30,8 @@ export default function DashboardHome() {
   const notes = useNotifications();
   const mocks = useApi<ExamSummary[]>("/mock-exams", (b) => b.data || []);
   const stats = useApi<{ totalPoints: number; rank: number | null }>("/quiz/me", (b) => b.data || { totalPoints: 0, rank: null });
+  const exam = useApi<Exam | null>("/students/exam", (b) => (b.data?.date ? b.data : null));
+  const days = exam.data ? daysTo(exam.data.date) : -1;
   const bonus = useApi<number>("/payment/bonus", (b) => Number(b.data?.balance) || 0);
   const catalogue = useApi<Course[]>("/all-courses", (b) => ((b.AllCourses || []) as Course[]).filter((c) => Number((c as { status?: number }).status ?? 1) === 1));
 
@@ -53,6 +57,7 @@ export default function DashboardHome() {
 
   return (
     <div className="db">
+      <NewsPopup courses={catalogue.data} />
       <section className="db__hello">
         <div>
           <h1>{greeting()}, {first}</h1>
@@ -60,6 +65,16 @@ export default function DashboardHome() {
         </div>
         <a className="pill pill--dark" href="/dashboard/explore"><Icon name="search" size={16} /> Explore courses</a>
       </section>
+
+      {!exam.loading && !exam.error && (
+        <a className="db-exam" href="/dashboard/exam">
+          <Icon name="calendar" size={22} />
+          {exam.data && days >= 0
+            ? <span><strong>{days === 0 ? "Your exam is today" : days === 1 ? "1 day to your exam" : `${days} days to your exam`}</strong><small>{examTitle(exam.data)}</small></span>
+            : <span><strong>When is your exam?</strong><small>Set the date and see how much to watch each day.</small></span>}
+          <Icon name="right" size={18} />
+        </a>
+      )}
 
       <section className="db__stats" aria-label="Your progress">
         <div className="db-stat">

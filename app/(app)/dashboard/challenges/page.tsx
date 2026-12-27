@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, useStore } from "@/lib/client";
 import { useApi } from "@/lib/useApi";
 import { programme } from "@/lib/catalogue";
-import { ErrorBox, PageHead, Skeleton } from "@/components/app/ui";
+import { Leaderboard } from "@/components/app/Leaderboard";
+import { ErrorBox, PageHead } from "@/components/app/ui";
 
 /** The same game as the app's EXCEL-BEAT-DA-SCORE: same programmes, rules and points. */
 const PROGRAMS = ["ICAN", "ACCA", "CITN", "CIMA", "CIS", "ANAN", "CIBN", "CFA", "CPA", "CIPM"];
@@ -17,8 +18,6 @@ type BotMove = { correct: boolean; atSec: number };
 type Opponent = { name: string; points: number; finished: boolean };
 type Game = { sessionId?: string; matchId?: string; program: string; questions: Q[]; botPlan: BotMove[]; opponent: string };
 type Final = { points: number; correct: number; total: number; opponentName: string; opponentPoints: number; pending: boolean };
-type Entry = { rank: number; uid: string; name: string; photo?: string | null; points: number; movedUp?: boolean };
-type Period = "daily" | "weekly" | "monthly" | "allTime";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const initial = (n: string) => (n || "?").trim().charAt(0).toUpperCase();
@@ -138,46 +137,6 @@ function Lobby({ program, setProgram, error, onStart }: { program: string; setPr
 
       <Leaderboard />
     </>
-  );
-}
-
-/* ------------------------------------------------------ leaderboard */
-
-function Leaderboard() {
-  const { user } = useStore();
-  const [period, setPeriod] = useState<Period>("weekly");
-  const board = useApi<{ entries: Entry[]; me: Entry | null }>(`/quiz/leaderboard?period=${period}`, (b) => ({ entries: b.data?.entries || [], me: b.data?.me || null }));
-  const entries = board.data?.entries || [];
-  const me = board.data?.me;
-  const row = (e: Entry) => (
-    <li key={e.uid} className={e.uid === user?.uid ? "is-me" : undefined}>
-      <b>{e.rank}</b>
-      {e.photo ? <img src={e.photo} alt="" width={36} height={36} /> : <span className="gm-initial" aria-hidden="true">{initial(e.name)}</span>}
-      <span className="gm-name">{e.name}{e.uid === user?.uid ? " (you)" : ""}</span>
-      <strong>{e.points.toLocaleString()}</strong>
-    </li>
-  );
-  return (
-    <section className="gm-board">
-      <h2 className="gm-h2">Leaderboard</h2>
-      <div className="p-chips">
-        {([["daily", "Today"], ["weekly", "This week"], ["monthly", "This month"], ["allTime", "All time"]] as const).map(([k, l]) => (
-          <button key={k} className={period === k ? "is-active" : undefined} onClick={() => setPeriod(k)}>{l}</button>
-        ))}
-      </div>
-      {board.error ? (
-        <ErrorBox message={board.error} onRetry={board.reload} />
-      ) : board.loading ? (
-        <Skeleton h={56} n={4} />
-      ) : entries.length ? (
-        <ol>
-          {entries.map(row)}
-          {me && !entries.some((e) => e.uid === me.uid) && row(me)}
-        </ol>
-      ) : (
-        <p className="muted">No one has played in this period yet. Be the first!</p>
-      )}
-    </section>
   );
 }
 

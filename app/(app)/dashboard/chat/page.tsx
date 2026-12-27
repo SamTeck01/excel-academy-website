@@ -1,27 +1,31 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { api, useStore } from "@/lib/client";
-import { clock } from "@/lib/resume";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, fileUrl, useStore } from "@/lib/client";
 import { useApi, useMyCourses } from "@/lib/useApi";
+import { Attached, Box, FileLine, PickFile, aboutText, day, timeOf, useStick, type About, type Ready } from "@/components/app/chatkit";
 import { AnswerText } from "@/components/app/AnswerText";
 import { ErrorBox, PageHead, Skeleton } from "@/components/app/ui";
 import { Icon } from "@/components/Icon";
 
-/** What the student was looking at when they asked. */
-type About = { courseId?: string; courseTitle?: string; lesson?: string; at?: number; exam?: string; question?: number };
 type Msg = { id: string; body: string; senderRole: string; sentAt: number; attachment?: { url: string; kind: string; name?: string } | null; context?: About | null };
 type Ai = { id: string; role: string; text: string; source?: string | null; unsure?: boolean; helpful?: boolean | null; context?: About | null };
+type Thread = { withUid: string; withName: string; groupId?: string | null; groupTitle?: string | null; unread: number };
 type AiStatus = { on: boolean; allowed: boolean; limit: number; left: number; messages: Ai[] };
 
 const WHATSAPP = "https://wa.me/2348094579949?text=Hello%20Excel%20Academy%2C%20I%20need%20help%20with%20a%20topic.";
-const aboutText = (a: About) => [a.lesson || a.exam || a.courseTitle, a.at ? `at ${clock(a.at)}` : a.question ? `question ${a.question}` : ""].filter(Boolean).join(", ");
 
 /** Chat with the tutors, and with the AI tutor when it is switched on. */
 export default function ChatPage() {
-  const [tab, setTab] = useState<"team" | "ai">("team"),
+  const [tab, setTab] = useState("team"),
     [about, setAbout] = useState<About | null>(null),
     [draft, setDraft] = useState("");
   const ai = useApi<AiStatus>("/ai-tutor", (b) => b.data);
+  const talks = useApi<Thread[]>("/admin-chat/threads", (b) => b.data?.threads || []);
+  // Someone who runs a study group, opened from that group.
+  const [asked, setAsked] = useState<Thread | null>(null);
+  const people = [...(talks.data || [])];
+  if (asked && !people.some((t) => t.withUid === asked.withUid)) people.unshift(asked);
+  const person = people.find((t) => t.withUid === tab);
   const wantsAi = useRef(false);
 
   useEffect(() => {
@@ -29,6 +33,11 @@ export default function ChatPage() {
     const a: About = { courseId: p.get("course") || undefined, courseTitle: p.get("title") || undefined, lesson: p.get("lesson") || undefined, at: Number(p.get("at")) || undefined };
     if (a.courseId) setAbout(a);
     wantsAi.current = p.get("to") === "ai";
+    const uid = p.get("with");
+    if (uid) {
+      setAsked({ withUid: uid, withName: p.get("name") || "Group admin", groupId: p.get("group"), groupTitle: p.get("groupTitle"), unread: 0 });
+      setTab(uid);
+    }
   }, []);
   const hasAi = !!ai.data?.on;
   useEffect(() => { if (hasAi && wantsAi.current) setTab("ai"); }, [hasAi]);
@@ -36,91 +45,31 @@ export default function ChatPage() {
   return (
     <div className="tc-page">
       <PageHead title="Ask a tutor" sub="Questions about a topic, a video, a payment or your account." />
-      {hasAi && (
+      {(hasAi || people.length > 0) && (
         <div className="p-tabs" role="tablist" aria-label="Who to ask">
           <button role="tab" aria-selected={tab === "team"} className={tab === "team" ? "is-active" : undefined} onClick={() => setTab("team")}>Tutors and support</button>
-          <button role="tab" aria-selected={tab === "ai"} className={tab === "ai" ? "is-active" : undefined} onClick={() => setTab("ai")}>AI tutor</button>
+          {hasAi && <button role="tab" aria-selected={tab === "ai"} className={tab === "ai" ? "is-active" : undefined} onClick={() => setTab("ai")}>AI tutor</button>}
+          {people.map((t) => <button key={t.withUid} role="tab" aria-selected={tab === t.withUid} className={tab === t.withUid ? "is-active" : undefined} onClick={() => setTab(t.withUid)}>{t.withName}{t.unread > 0 && tab !== t.withUid && <span>{t.unread}</span>}</button>)}
         </div>
       )}
       {tab === "ai" && ai.data
         ? <AiChat key="ai" status={ai.data} about={about} clearAbout={() => setAbout(null)} toTeam={(q) => { setDraft(q); setTab("team"); }} />
+        : person ? <DirectChat key={person.withUid} to={person} />
         : <TeamChat key="team" about={about} clearAbout={() => setAbout(null)} draft={draft} />}
     </div>
   );
 }
-
-/** Keeps the newest message in view unless the student has scrolled up. */
-function useStick(dep: unknown) {
-  const box = useRef<HTMLDivElement>(null), low = useRef(true);
-  useLayoutEffect(() => { if (low.current && box.current) box.current.scrollTop = box.current.scrollHeight; }, [dep]);
-  const onScroll = () => { const b = box.current; if (b) low.current = b.scrollHeight - b.scrollTop - b.clientHeight < 80; };
-  return { box, onScroll, follow: () => { low.current = true; } };
-}
-
-function Box({ value, onChange, onSend, busy, hint, max, about, clearAbout, extra, preview, canSend }: {
-  value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean; hint: string; max: number;
-  about: About | null; clearAbout: () => void; extra?: ReactNode; preview?: ReactNode; canSend?: boolean;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const t = ref.current;
-    if (t) { t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight, 150)}px`; }
-  }, [value]);
-  const ready = !busy && (canSend || !!value.trim());
-  const key = (e: KeyboardEvent) => {
-    // Enter sends where there is a real keyboard; on phones it starts a new line.
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); if (ready) onSend(); }
-  };
-  return (
-    <form className="tc-box" onSubmit={(e: FormEvent) => { e.preventDefault(); if (ready) onSend(); }}>
-      {about && aboutText(about) && <p className="tc-about"><span>About: {aboutText(about)}</span><button type="button" onClick={clearAbout} aria-label="Remove what this is about"><Icon name="close" size={14} /></button></p>}
-      {preview}
-      <div className="tc-row">
-        {extra}
-        <textarea ref={ref} rows={1} value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} onKeyDown={key} placeholder={hint} aria-label={hint} />
-        <button className="tc-send" disabled={!ready} aria-label={busy ? "Sending" : "Send"}><Icon name="arrow" size={20} /></button>
-      </div>
-    </form>
-  );
-}
-
-const MAX_FILE = 700 * 1024;
-const base64 = (f: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
-/** Photos are made smaller to fit; PDFs are sent as they are. */
-async function prepare(file: File): Promise<{ data: string; name: string; url: string }> {
-  if (file.type === "application/pdf") {
-    if (file.size > MAX_FILE) throw new Error(`This PDF is ${(file.size / 1048576).toFixed(1)} MB. The limit is 700 KB. Send a photo of the page instead.`);
-    return { data: await base64(file), name: file.name, url: "" };
-  }
-  const pic = await createImageBitmap(file).catch(() => { throw new Error("This file can't be sent. Choose a photo or a PDF."); });
-  for (const [side, q] of [[1600, 0.82], [1280, 0.7], [960, 0.6]] as const) {
-    const k = Math.min(1, side / Math.max(pic.width, pic.height));
-    const c = Object.assign(document.createElement("canvas"), { width: Math.round(pic.width * k), height: Math.round(pic.height * k) });
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(pic, 0, 0, c.width, c.height);
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", q));
-    if (blob && blob.size <= MAX_FILE) return { data: await base64(blob), name: file.name.replace(/\.\w+$/, "") + ".jpg", url: URL.createObjectURL(blob) };
-  }
-  throw new Error("This photo is too large. Try another one.");
-}
-
-const day = (t: number) => {
-  const d = new Date(t), today = new Date(), y = new Date(Date.now() - 864e5);
-  return d.toDateString() === today.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
-};
 
 function TeamChat({ about, clearAbout, draft }: { about: About | null; clearAbout: () => void; draft: string }) {
   const { user } = useStore();
   const [msgs, setMsgs] = useState<Msg[] | null>(null),
     [more, setMore] = useState(false),
     [text, setText] = useState(draft),
-    [file, setFile] = useState<Awaited<ReturnType<typeof prepare>> | null>(null),
+    [file, setFile] = useState<Ready | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [failed, setFailed] = useState("");
-  const pick = useRef<HTMLInputElement>(null), first = useRef(true), readTo = useRef("");
+  const first = useRef(true), readTo = useRef("");
   const stick = useStick(msgs?.[msgs.length - 1]?.id);
   const base = `/chat/conversations/${user?.uid}`;
 
@@ -196,11 +145,9 @@ function TeamChat({ about, clearAbout, draft }: { about: About | null; clearAbou
                 {(!i || day(msgs[i - 1].sentAt) !== day(m.sentAt)) && <p className="tc-day">{day(m.sentAt)}</p>}
                 <div className={`tc-msg${m.senderRole === "admin" ? "" : " is-mine"}`}>
                   {m.context && aboutText(m.context) && <small className="tc-ctx">{aboutText(m.context)}</small>}
-                  {m.attachment && (m.attachment.kind === "image"
-                    ? <a className="tc-pic" href={m.attachment.url} target="_blank" rel="noopener noreferrer"><img src={m.attachment.url} alt={m.attachment.name || "Photo"} loading="lazy" /></a>
-                    : <a className="tc-file" href={m.attachment.url} target="_blank" rel="noopener noreferrer"><Icon name="file" size={18} /> {m.attachment.name || "PDF"}</a>)}
+                  {m.attachment && <Attached url={fileUrl(m.attachment.url)} kind={m.attachment.kind} name={m.attachment.name} />}
                   {m.body && <p>{m.body}</p>}
-                  <time>{new Date(m.sentAt).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" })}</time>
+                  <time>{timeOf(m.sentAt)}</time>
                 </div>
               </div>
             ))}
@@ -210,19 +157,8 @@ function TeamChat({ about, clearAbout, draft }: { about: About | null; clearAbou
       </div>
       {error && <p className="rf-error" role="alert">{error}</p>}
       <Box value={text} onChange={setText} onSend={send} busy={busy} hint="Write a message" max={4000} about={about} clearAbout={clearAbout} canSend={!!file}
-        preview={file && <p className="tc-about">{file.url ? <img src={file.url} alt="" /> : <Icon name="file" size={18} />}<span>{file.name}</span><button type="button" onClick={() => setFile(null)} aria-label="Remove file"><Icon name="close" size={14} /></button></p>}
-        extra={
-          <>
-            <button type="button" className="tc-add" aria-label="Add a photo or PDF" onClick={() => pick.current?.click()}><Icon name="add" size={20} /></button>
-            <input ref={pick} type="file" accept="image/*,application/pdf" hidden onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (!f) return;
-              setError("");
-              try { setFile(await prepare(f)); } catch (err) { setError((err as Error).message); }
-            }} />
-          </>
-        } />
+        preview={file && <FileLine file={file} onDrop={() => setFile(null)} />}
+        extra={<PickFile onFile={setFile} onError={setError} />} />
     </section>
   );
 }
@@ -320,6 +256,63 @@ function AiChat({ status, about, clearAbout, toTeam }: { status: AiStatus; about
           <p className="tc-small">AI can make mistakes. Check with a tutor if you are not sure. {left} question{left === 1 ? "" : "s"} left today.</p>
         </>
       )}
+    </section>
+  );
+}
+
+/** A private chat with the member of staff who runs a study group. */
+function DirectChat({ to }: { to: Thread }) {
+  type Line = { id: string; body: string; mine: boolean; sentAt: number };
+  const [msgs, setMsgs] = useState<Line[] | null>(null), [text, setText] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [failed, setFailed] = useState("");
+  const stick = useStick(msgs?.[msgs.length - 1]?.id), read = useRef("");
+  const base = `/admin-chat/threads/${encodeURIComponent(to.withUid)}`;
+  const load = useCallback(async () => {
+    try {
+      const { data } = await api<{ data: { messages: Line[] } }>(`${base}/messages`);
+      setMsgs(data.messages);
+      setFailed("");
+      const last = [...data.messages].reverse().find((m) => !m.mine);
+      if (last && read.current !== last.id) {
+        read.current = last.id;
+        api(`${base}/read`, { method: "PATCH" }).catch(() => {});
+      }
+    } catch (e) {
+      setFailed((e as Error).message);
+    }
+  }, [base]);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => document.visibilityState === "visible" && load(), 6000);
+    return () => clearInterval(t);
+  }, [load]);
+  const send = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`${base}/messages`, { method: "POST", body: JSON.stringify({ body: text.trim(), ...(to.groupId ? { groupId: to.groupId } : {}) }) });
+      stick.follow();
+      setText("");
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+  if (failed && !msgs) return <ErrorBox message={failed} onRetry={load} />;
+  return (
+    <section className="tc" aria-label={`Chat with ${to.withName}`}>
+      <div className="tc-list" ref={stick.box} onScroll={stick.onScroll} aria-live="polite">
+        {!msgs ? <Skeleton h={56} n={4} /> : !msgs.length ? (
+          <div className="tc-empty"><h2>Message {to.withName}</h2><p>{to.groupTitle ? `They run ${to.groupTitle}. ` : ""}Only the two of you see this chat.</p></div>
+        ) : msgs.map((m, i) => (
+          <div key={m.id} className="tc-item">
+            {(!i || day(msgs[i - 1].sentAt) !== day(m.sentAt)) && <p className="tc-day">{day(m.sentAt)}</p>}
+            <div className={`tc-msg${m.mine ? " is-mine" : ""}`}><p>{m.body}</p><time>{timeOf(m.sentAt)}</time></div>
+          </div>
+        ))}
+      </div>
+      {error && <p className="rf-error" role="alert">{error}</p>}
+      <Box value={text} onChange={setText} onSend={send} busy={busy} hint="Write a message" max={4000} />
     </section>
   );
 }

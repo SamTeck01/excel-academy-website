@@ -1,5 +1,6 @@
 import { API, type Course, levelKey, levelLabel, naira, packageOf, programmeOf, thumb } from "@/lib/catalogue";
 import { BuyButtons } from "@/components/BuyBox";
+import { SaveCourse } from "@/components/app/SaveCourse";
 import { Materials, type CourseFile } from "@/components/Materials";
 import { CourseTabs, type Lesson, type Review } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
@@ -84,6 +85,7 @@ export function CourseDetail({ c, reviews, inApp }: { c: Detail; reviews: Review
               {oldPrice > 0 && <s>{naira(oldPrice)}</s>}
             </div>
             <BuyButtons course={c} />
+            {inApp && <SaveCourse id={c.id} />}
             <p className="cd2__fine"><Icon name="secure" size={14} /> Secure payment with Paystack. Works on the website and the app.</p>
           </div>
         </aside>

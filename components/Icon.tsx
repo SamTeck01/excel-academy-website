@@ -1,7 +1,7 @@
 "use client";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
-  Add01Icon, ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowRight02Icon, Award01Icon, Book02Icon, BookOpen01Icon, Bookmark01Icon,
+  Add01Icon, ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowRight02Icon, Award01Icon, CrownIcon, Book02Icon, BookOpen01Icon, Bookmark01Icon,
   Calendar03Icon, Call02Icon, Cancel01Icon, Certificate01Icon, ChartBarLineIcon, ChartLineData02Icon, CheckmarkCircle02Icon, Clock01Icon,
   Coupon01Icon, CreditCardIcon, CustomerSupportIcon, DashboardSquare01Icon, Delete02Icon, Download01Icon, Facebook01Icon, File01Icon,
   FilterIcon, Fire02Icon, GridViewIcon, HelpCircleIcon, Home01Icon, Idea01Icon, InstagramIcon, LibraryIcon, Linkedin01Icon, Location01Icon,
@@ -14,7 +14,7 @@ import {
 /** The site's icon set (Hugeicons), referenced by name so server pages can use it too. */
 const SET = {
   add: Add01Icon, minus: Remove01Icon, down: ArrowDown01Icon, left: ArrowLeft01Icon, right: ArrowRight01Icon, arrow: ArrowRight02Icon,
-  award: Award01Icon, book: Book02Icon, bookOpen: BookOpen01Icon, bookmark: Bookmark01Icon, calendar: Calendar03Icon, phone: Call02Icon,
+  award: Award01Icon, crown: CrownIcon, book: Book02Icon, bookOpen: BookOpen01Icon, bookmark: Bookmark01Icon, calendar: Calendar03Icon, phone: Call02Icon,
   close: Cancel01Icon, certificate: Certificate01Icon, bars: ChartBarLineIcon, chart: ChartLineData02Icon, done: CheckmarkCircle02Icon,
   clock: Clock01Icon, coupon: Coupon01Icon, card: CreditCardIcon, support: CustomerSupportIcon, dashboard: DashboardSquare01Icon,
   trash: Delete02Icon, download: Download01Icon, facebook: Facebook01Icon, file: File01Icon, filter: FilterIcon, fire: Fire02Icon,

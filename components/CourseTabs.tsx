@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 
 export type Lesson = { _id: string; lesson_name: string; modules: { _id: string; module_name: string; hasVideo?: boolean }[] };
-export type Review = { uid: string; name?: string; rating: number; comment?: string; createdAt?: string };
+export type Review = { id?: string; uid?: string; text?: string; name?: string; rating: number; comment?: string; createdAt?: string };
 
 const WHATSAPP = "2348094579949";
 
@@ -52,9 +52,9 @@ export function CourseTabs({ lessons, reviews, title }: { lessons: Lesson[]; rev
           {reviews.length ? (
             <ul className="reviews">
               {reviews.slice(0, 30).map((r, i) => (
-                <li key={r.uid || i}>
+                <li key={r.id || r.uid || i}>
                   <strong>{r.name || "Student"}</strong> <span className="stars" aria-label={`${r.rating} out of 5`}>{"★".repeat(Math.round(r.rating))}</span>
-                  {r.comment && <p>{r.comment}</p>}
+                  {(r.text || r.comment) && <p>{r.text || r.comment}</p>}
                 </li>
               ))}
             </ul>

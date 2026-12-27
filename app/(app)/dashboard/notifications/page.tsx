@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { type Notice, useNotifications } from "@/lib/useApi";
+import { AlertSettings } from "@/components/app/AlertSettings";
 import { Empty, ErrorBox, PageHead, Skeleton } from "@/components/app/ui";
 
 const TABS = [["all", "All"], ["activities", "Activities"], ["account", "My account"], ["news", "What's new"]] as const;
@@ -12,6 +13,8 @@ const target = (n: Notice) => {
   switch (d.screen) {
     case "my_learning": return "/dashboard/courses";
     case "chat": return "/dashboard/chat";
+    case "community": return d.groupId ? `/dashboard/groups/${d.groupId}` : "/dashboard/groups";
+    case "admin_chat": return `/dashboard/chat?${new URLSearchParams({ with: d.withUid || "", name: d.withName || "", groupTitle: d.groupTitle || "" })}`;
     case "referral": return "/dashboard/refer";
     case "leaderboard": return "/dashboard/challenges";
     case "cart": return "/dashboard/explore";
@@ -69,6 +72,7 @@ export default function NotificationsPage() {
       ) : (
         <Empty title="You're all caught up">New announcements and replies will appear here.</Empty>
       )}
+      <AlertSettings />
     </>
   );
 }
