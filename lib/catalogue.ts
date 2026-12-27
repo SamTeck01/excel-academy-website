@@ -59,6 +59,10 @@ export const naira = (n: number) => "₦" + Number(n || 0).toLocaleString("en-NG
 export const NO_COVER = "/covers/cap-sand.webp";
 export const thumb = (c: Pick<Course, "thumbnail">) =>
   c.thumbnail && !/\/wp-content\/?$/.test(c.thumbnail) ? c.thumbnail : NO_COVER;
+/** Designed covers carry the course's name; uploaded pictures don't. */
+export const isNamed = (src: string) => src.includes("/name.webp?");
+/** The same cover without the name, for frames too small to read it in. */
+export const smallThumb = (c: Pick<Course, "thumbnail">) => thumb(c).replace(/\/name\.webp\?.*$/, ".webp");
 
 type LiveProgramme = { code: string; label: string; levels: string[] };
 /** Lays the dashboard's programme edits over the built-in list, in place. */

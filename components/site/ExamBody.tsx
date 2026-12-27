@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { type Course, levelKey, levelLabel, naira, packageOf } from "@/lib/catalogue";
+import { type Course, levelKey, levelLabel, naira, packageOf, isNamed, thumb } from "@/lib/catalogue";
 import { useStore } from "@/lib/client";
 import { CartButton } from "./CartButton";
 import { Icon } from "@/components/Icon";
@@ -52,7 +52,7 @@ export function ExamBody({ courses, levels, code }: { courses: Course[]; levels:
                 const href = mine ? `/learn/${c.id}` : `/course/${c.id}`;
                 return (
                   <article key={c.id} className="pcard" data-reveal>
-                    <a href={href} className="pcard__img" aria-label={c.title}><CourseImage c={c} /><span className="pcard__tag">{mine ? "Enrolled" : code}</span></a>
+                    <a href={href} className="pcard__img" aria-label={c.title}><CourseImage c={c} />{(mine || !isNamed(thumb(c))) && <span className={`pcard__tag${mine ? " pcard__tag--mine" : ""}`}>{mine ? "Enrolled" : code}</span>}</a>
                     <h3 className="pcard__title"><a href={href}>{c.title.replace(/\s*\((full|revision|premium)[^)]*\)/i, "")}</a></h3>
                     <span className="xb-meta">
                       {c.reviewCount > 0 && <span><Icon name="star" size={14} /> {Number(c.rating).toFixed(1)}</span>}

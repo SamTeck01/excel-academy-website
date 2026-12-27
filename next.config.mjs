@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 export default {
   images: { unoptimized: true },
+  // The files the course covers are drawn from.
+  experimental: { outputFileTracingIncludes: { "/covers/[[]art[]]/name.webp": ["./public/covers/art/*.webp", "./lib/covers/*.ttf"] } },
   // Old WordPress/static addresses keep working.
   // The API is reached through this domain: Render's own address is blocked on some Nigerian networks.
   async rewrites() {

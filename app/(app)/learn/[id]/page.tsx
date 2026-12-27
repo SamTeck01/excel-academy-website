@@ -149,7 +149,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
                   return (
                     <button key={m._id} className={`lp2__item is-${st}`} disabled={!m.firebase_id} onClick={() => { setCurrent(m); setMenuOpen(false); }}>
                       <span className="lp2__dot"><Icon name={st === "done" ? "tick" : m.firebase_id ? "play" : "file"} size={12} /></span>
-                      <span>{m.module_name}</span>
+                      <span>{m.module_name}{!m.firebase_id && <small style={{ display: "block", color: "var(--muted)" }}>Coming soon</small>}</span>
                     </button>
                   );
                 })}

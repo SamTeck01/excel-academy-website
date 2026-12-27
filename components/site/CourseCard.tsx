@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { type Course, levelLabel, naira, NO_COVER, thumb } from "@/lib/catalogue";
+import { type Course, isNamed, levelLabel, naira, NO_COVER, thumb } from "@/lib/catalogue";
 import { useStore } from "@/lib/client";
 import { CartButton } from "./CartButton";
 import { Icon } from "@/components/Icon";
@@ -60,7 +60,7 @@ export function PhotoCard({ c }: { c: Course }) {
     <article className="pcard" data-reveal>
       <a href={href} className="pcard__img" aria-label={c.title}>
         <CourseImage c={c} />
-        <span className="pcard__tag">{/revision/i.test(c.title) ? "Revision package" : "Full package"}</span>
+        {!isNamed(thumb(c)) && <span className="pcard__tag">{/revision/i.test(c.title) ? "Revision package" : "Full package"}</span>}
       </a>
       <h3 className="pcard__title"><a href={href}>{c.title}</a></h3>
       <p className="pcard__price tabular">{c.isFree ? "Free" : naira(c.price)}</p>
