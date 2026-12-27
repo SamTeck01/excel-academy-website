@@ -3,6 +3,7 @@ import { PageHead } from "@/components/app/ui";
 import { siteUrl } from "@/lib/hosts";
 
 const CONTACTS = [
+  { title: "Message our team", text: "Send a question, a photo or a PDF. The same chat as in the app.", href: "/dashboard/chat", cta: "Open chat" },
   { title: "Chat on WhatsApp", text: "The quickest way to reach our team.", href: "https://wa.me/2348094579949", cta: "Open WhatsApp" },
   { title: "Call us", text: "+234 809 457 9949", href: "tel:+2348094579949", cta: "Call" },
   { title: "Email us", text: "info@excelacademyonline.com", href: "mailto:info@excelacademyonline.com", cta: "Send email" },

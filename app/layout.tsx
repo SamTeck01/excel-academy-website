@@ -11,6 +11,7 @@ import "./site.css";
 import "./home.css";
 import "./pages2.css";
 import "./dash.css";
+import "./catchup.css";
 import { StoreProvider } from "@/lib/client";
 import { AuthDialog, CartDrawer } from "@/components/Shell";
 

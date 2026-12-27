@@ -25,12 +25,34 @@ const app = getApps()[0] || initializeApp({
 export const auth = getAuth(app);
 const fs = getFirestore(app);
 
+/** This browser, for the one-browser-per-account rule. Empty when nothing can be stored. */
+function browserId() {
+  try {
+    let id = localStorage.getItem("ea-browser");
+    if (!id) localStorage.setItem("ea-browser", (id = `web-${Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("")}`));
+    return id;
+  } catch {
+    return "";
+  }
+}
+function browserName() {
+  const u = navigator.userAgent;
+  const b = /Edg/.test(u) ? "Edge" : /OPR|Opera/.test(u) ? "Opera" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "A browser";
+  const on = /Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iPhone or iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "";
+  return on ? `${b} on ${on}` : b;
+}
+/** Holds the account for this browser. [takeover] stops it in the one that has it. */
+const claimBrowser = (takeover = false) =>
+  api("/students/session/claim", { method: "POST", body: JSON.stringify({ deviceId: browserId(), deviceName: browserName(), platform: "web", takeover }) });
+
 /** Calls the Excel Academy API as the signed-in student. */
 export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
   // Old purchases come back before courses are listed or paid for, so nobody pays twice.
   if (auth.currentUser && /^\/(students\/my-courses|payment\/initialize-payment)/.test(path)) await restoreOldPurchases(auth.currentUser.uid);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (auth.currentUser) headers.Authorization = "Bearer " + (await auth.currentUser.getIdToken());
+  const browser = auth.currentUser ? browserId() : "";
+  if (browser) headers["X-Device-Id"] = browser;
   let res: Response;
   try {
     res = await fetch(API + path, { ...init, headers });
@@ -38,6 +60,7 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
     throw new Error("No internet connection - check your network and try again.");
   }
   const body = await res.json().catch(() => ({}));
+  if (res.status === 409 && body.code === "device_in_use") dispatchEvent(new CustomEvent("ea-elsewhere", { detail: body.data?.deviceName || "" }));
   if (!res.ok || body.status === "fail" || body.status === "error") throw Object.assign(new Error(body.message || `Something went wrong (${res.status})`), { status: res.status });
   return body as T;
 }
@@ -115,6 +138,10 @@ type Ctx = {
   /** First name of whoever is logged in, also known on the website address. */
   student: string | null;
   ready: boolean;
+  /** The other browser using this account, or null when it is this one's. */
+  elsewhere: string | null;
+  /** Moves the account to this browser. */
+  useHere: () => Promise<void>;
   owned: Set<string>;
   refreshOwned: () => Promise<void>;
   cart: Course[];
@@ -139,6 +166,7 @@ export const useStore = () => useContext(StoreContext)!;
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false),
+    [elsewhere, setElsewhere] = useState<string | null>(null),
     [student, setStudent] = useState<string | null>(null),
     [owned, setOwned] = useState<Set<string>>(new Set()),
     [cart, setCart] = useState<Course[]>([]),
@@ -153,6 +181,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {
       /* keeps the last known list */
     }
+  }, []);
+
+  useEffect(() => {
+    // The claim names the other browser; later refusals don't, so keep the name.
+    const on = (e: Event) => setElsewhere((was) => (e as CustomEvent<string>).detail || was || "another browser");
+    addEventListener("ea-elsewhere", on);
+    return () => removeEventListener("ea-elsewhere", on);
   }, []);
 
   useEffect(() => {
@@ -183,6 +218,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setUser(u);
       setReady(true);
       if (u) {
+        if (browserId()) claimBrowser().catch(() => {});
         claimInvite();
         const first = (u.displayName || u.email || "Student").split(/[\s@]/)[0];
         rememberStudent(first);
@@ -211,7 +247,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(
     () => ({
-      user, student, ready, owned, refreshOwned, cart, cartOpen, setCartOpen, authPrompt,
+      user, student, ready, elsewhere, owned, refreshOwned, cart, cartOpen, setCartOpen, authPrompt,
       addToCart: (c) => setCart((cs) => (cs.some((x) => x.id === c.id) ? cs : [...cs, c])),
       removeFromCart: (id) => setCart((cs) => cs.filter((c) => c.id !== id)),
       clearCart: () => setCart([]),
@@ -225,6 +261,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return;
         }
         setAuthPrompt({ reason: reason || "Use the same account as the Excel Academy app.", then });
+      },
+      useHere: async () => {
+        await claimBrowser(true);
+        location.reload();
       },
       closeAuth: () => setAuthPrompt(null),
       login: async (email, password) => {
@@ -253,13 +293,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       resetPassword: (email) => sendPasswordResetEmail(auth, email),
       logout: async () => {
+        // Frees the account for another browser. Logging out works without it too.
+        await Promise.race([api("/students/session/release", { method: "POST", body: JSON.stringify({ deviceId: browserId() }) }).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
         await signOut(auth);
+        setElsewhere(null);
         forgetStudent();
         setStudent(null);
         setOwned(new Set());
       },
     }),
-    [user, student, ready, owned, refreshOwned, cart, cartOpen, authPrompt, after],
+    [user, student, ready, elsewhere, owned, refreshOwned, cart, cartOpen, authPrompt, after],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

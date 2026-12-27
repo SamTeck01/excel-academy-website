@@ -72,7 +72,7 @@ export default function AccountPage() {
             </>
           )}
           <h2 style={{ marginTop: 28 }}>Signed in</h2>
-          <p>Your account works on this website and in the Excel Academy app. In the app, an account can be used on one phone at a time.</p>
+          <p>Your account works on this website and in the Excel Academy app. An account can be used on one phone and in one browser at a time.</p>
           <button className="btn btn--ghost" onClick={async () => { await logout(); location.href = "/"; }}>Log out</button>
         </div>
 

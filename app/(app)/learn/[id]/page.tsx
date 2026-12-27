@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, useStore } from "@/lib/client";
+import { api, auth, useStore } from "@/lib/client";
+import { clock, keepPlace, lastWatched, placeIn, sendPlace } from "@/lib/resume";
 import { Icon } from "@/components/Icon";
 import { Materials, type CourseFile } from "@/components/Materials";
 import { VideoNotice } from "@/components/VideoNotice";
@@ -21,7 +22,9 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     [current, setCurrent] = useState<Module | null>(null),
     [done, setDone] = useState<Set<string>>(new Set()),
     [menuOpen, setMenuOpen] = useState(false),
-    [broken, setBroken] = useState("");
+    [broken, setBroken] = useState(""),
+    [from, setFrom] = useState(0);
+  const kept = useRef(0);
   const video = useRef<HTMLVideoElement>(null);
 
   const all = useMemo(() => (course?.lessons || []).flatMap((l) => l.modules), [course]);
@@ -37,7 +40,11 @@ export default function LearnPage({ params }: { params: { id: string } }) {
       const finished = new Set(d.completedModules || []);
       setDone(finished);
       const mods = (d.lessons || []).flatMap((l) => l.modules).filter((m) => m.firebase_id);
-      setCurrent(mods.find((m) => !finished.has(m._id)) || mods[0] || null);
+      // Carry on with the last video, or the one after it when it was finished.
+      const uid = auth.currentUser?.uid, last = uid && mods.length ? await lastWatched(uid, params.id) : null;
+      const at = mods.findIndex((m) => m._id === last);
+      const finishedLast = at >= 0 && finished.has(mods[at]._id) && !placeIn(uid!, mods[at]._id);
+      setCurrent((at >= 0 ? mods[finishedLast ? at + 1 : at] : null) || mods.find((m) => !finished.has(m._id)) || mods[0] || null);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -55,9 +62,40 @@ export default function LearnPage({ params }: { params: { id: string } }) {
     setDone((s) => new Set(s).add(m._id));
     api("/students/progress", { method: "POST", body: JSON.stringify({ courseId: params.id, moduleId: m._id }) }).catch(() => {});
   };
+  /** Remembers the place: here every few seconds, on the account every minute and on the way out. */
+  const keep = (v: HTMLVideoElement | null, leaving = false) => {
+    if (!v || !user || !current || !v.duration || v.readyState < 1) return;
+    if (!leaving && Math.abs(v.currentTime - kept.current) < 5) return;
+    kept.current = v.currentTime;
+    keepPlace(user.uid, params.id, current._id, v.currentTime, v.duration);
+    sendPlace(params.id, current._id, v.currentTime, leaving);
+  };
+  const keepRef = useRef(keep);
+  keepRef.current = keep;
+  useEffect(() => {
+    const away = () => document.visibilityState === "hidden" && keepRef.current(video.current, true);
+    document.addEventListener("visibilitychange", away);
+    return () => document.removeEventListener("visibilitychange", away);
+  }, []);
+  const open = (m: Module) => {
+    if (m._id === current?._id) return;
+    keep(video.current, true);
+    setFrom(0);
+    kept.current = 0;
+    setCurrent(m);
+    setBroken("");
+  };
+  const askAbout = () => {
+    if (!current || !course) return;
+    keep(video.current, true);
+    const q = new URLSearchParams({ to: "ai", course: params.id, title: course.title, lesson: current.module_name });
+    const at = Math.floor(video.current?.currentTime || 0);
+    if (at > 0) q.set("at", String(at));
+    location.href = `/dashboard/chat?${q}`;
+  };
   const go = (step: number) => {
     const next = playable[idx + step];
-    if (next) { setCurrent(next); setBroken(""); }
+    if (next) open(next);
   };
 
   if (ready && !user) return <main className="container section"><p className="store-empty">Log in to watch this course.</p></main>;
@@ -119,12 +157,23 @@ export default function LearnPage({ params }: { params: { id: string } }) {
                   controlsList="nodownload"
                   onContextMenu={(e) => e.preventDefault()}
                   onError={() => setBroken(current._id)}
-                  onEnded={() => { markDone(current); go(1); }}
+                  onLoadedMetadata={(e) => {
+                    const v = e.currentTarget, at = user ? placeIn(user.uid, current._id) : 0;
+                    if (at >= 5 && v.duration - at > 15) { v.currentTime = at; kept.current = at; setFrom(at); }
+                  }}
+                  onPause={(e) => keep(e.currentTarget, true)}
+                  onEnded={(e) => { markDone(current); keep(e.currentTarget, true); go(1); }}
                   onTimeUpdate={(e) => {
                     const v = e.currentTarget;
+                    keep(v);
                     if (v.duration && v.currentTime / v.duration > 0.9) markDone(current);
                   }}
                 />
+              )}
+              {from > 0 && broken !== current._id && (
+                <p className="lp2__resume" role="status">Carrying on from {clock(from)}.
+                  <button type="button" onClick={() => { if (video.current) video.current.currentTime = 0; setFrom(0); }}>Start from the beginning</button>
+                </p>
               )}
               <div className="lp2__head">
                 <div>
@@ -138,6 +187,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
               <div className="lp2__nav">
                 <button className="pill pill--line" disabled={idx <= 0} onClick={() => go(-1)}><Icon name="left" size={14} /> Previous</button>
                 <button className="pill pill--dark" disabled={idx >= playable.length - 1} onClick={() => go(1)}>Next lesson <Icon name="right" size={14} /></button>
+                <button className="pill pill--line" onClick={askAbout}><Icon name="help" size={16} /> Ask about this video</button>
               </div>
             </>
           )}
@@ -160,7 +210,7 @@ export default function LearnPage({ params }: { params: { id: string } }) {
                 {l.modules.map((m) => {
                   const st = done.has(m._id) ? "done" : m._id === current?._id ? "now" : "todo";
                   return (
-                    <button key={m._id} className={`lp2__item is-${st}`} disabled={!m.firebase_id} onClick={() => { setCurrent(m); setBroken(""); setMenuOpen(false); }}>
+                    <button key={m._id} className={`lp2__item is-${st}`} disabled={!m.firebase_id} onClick={() => { open(m); setMenuOpen(false); }}>
                       <span className="lp2__dot"><Icon name={st === "done" ? "tick" : m.firebase_id ? "play" : "file"} size={12} /></span>
                       <span>{m.module_name}{!m.firebase_id && <small style={{ display: "block", color: "var(--muted)" }}>Coming soon</small>}</span>
                     </button>

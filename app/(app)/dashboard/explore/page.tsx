@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "@/lib/useApi";
+import { searchCourses } from "@/lib/search";
 import { type Course, PROGRAMMES, fetchProgrammes, programme, programmeOf } from "@/lib/catalogue";
 import { CourseCard, ProgrammeCourses } from "@/components/ProgrammeCourses";
 import { ErrorBox, PageHead, Skeleton } from "@/components/app/ui";
@@ -20,10 +21,7 @@ export default function ExplorePage() {
 
   const all = cat.data || [];
   const present = PROGRAMMES.filter((p) => all.some((c) => programmeOf(c) === p.code));
-  const results = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return s ? all.filter((c) => c.title.toLowerCase().includes(s) || (c.description || "").toLowerCase().includes(s)) : [];
-  }, [all, q]);
+  const { found: results, close } = useMemo(() => searchCourses(all, q), [all, q]);
   const prog = programme(code) || PROGRAMMES[0];
 
   return (
@@ -37,6 +35,8 @@ export default function ExplorePage() {
       ) : q.trim() ? (
         <>
           <h2 className="p-sub">{results.length} result{results.length === 1 ? "" : "s"} for “{q.trim()}”</h2>
+          {close && results.length > 0 && <p className="p-close">Nothing is spelled exactly like that. These are the closest.</p>}
+          {!results.length && <p className="p-close">Check the spelling, or try the exam name, for example ICAN. <a href="/dashboard/chat">Ask us</a> if you still can&apos;t find it.</p>}
           <div className="fgrid">{results.map((c) => <CourseCard key={c.id} c={c} programme={programmeOf(c) === "PD" ? "Professional Development" : programmeOf(c)} />)}</div>
         </>
       ) : (

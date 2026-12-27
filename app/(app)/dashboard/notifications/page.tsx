@@ -11,6 +11,9 @@ const target = (n: Notice) => {
   const d = n.data || {};
   switch (d.screen) {
     case "my_learning": return "/dashboard/courses";
+    case "chat": return "/dashboard/chat";
+    case "referral": return "/dashboard/refer";
+    case "leaderboard": return "/dashboard/challenges";
     case "cart": return "/dashboard/explore";
     case "mock_exam": return d.courseId ? `/dashboard/mock-exams/${d.courseId}` : "/dashboard/mock-exams";
     default: return d.courseId ? `/learn/${d.courseId}` : null;

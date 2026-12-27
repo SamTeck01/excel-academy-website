@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { type Course, levelKey, levelLabel, packageOf, programmeOf } from "@/lib/catalogue";
+import { searchCourses } from "@/lib/search";
 import { Icon } from "@/components/Icon";
 import { CourseCard } from "./CourseCard";
 
@@ -29,14 +30,13 @@ export function Catalogue({ courses, initialBody, levelsOrder = [] }: { courses:
   const hasPackages = courses.some((c) => /revision/i.test(c.title));
 
   const list = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    const out = courses.filter((c) =>
+    const term = q.trim();
+    const out = (term ? searchCourses(courses, term).found : [...courses]).filter((c) =>
       (!bodies.length || bodies.includes(programmeOf(c))) &&
       (!levels.length || levels.includes(levelKey(c.level))) &&
       (!pkg.length || pkg.includes(packageOf(c.title))) &&
       (price === "all" || (price === "free" ? c.isFree : !c.isFree)) &&
-      (!readyOnly || c.lessonCount > 0) &&
-      (!term || `${c.title} ${c.level} ${programmeOf(c)}`.toLowerCase().includes(term)),
+      (!readyOnly || c.lessonCount > 0),
     );
     const by: Record<Sort, (a: Course, b: Course) => number> = {
       popular: (a, b) => (b.lessonCount > 0 ? 1 : 0) - (a.lessonCount > 0 ? 1 : 0) || (b.reviewCount || 0) - (a.reviewCount || 0) || b.lessonCount - a.lessonCount,
@@ -44,7 +44,8 @@ export function Catalogue({ courses, initialBody, levelsOrder = [] }: { courses:
       "price-high": (a, b) => b.price - a.price,
       az: (a, b) => a.title.localeCompare(b.title),
     };
-    return out.sort(by[sort]);
+    // A search keeps its best matches first unless another order is chosen.
+    return term && sort === "popular" ? out : out.sort(by[sort]);
   }, [courses, q, bodies, levels, pkg, price, readyOnly, sort]);
 
   useEffect(() => setShown(12), [q, bodies, levels, pkg, price, readyOnly, sort]);
