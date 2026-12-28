@@ -2,7 +2,7 @@ import { Icon } from "@/components/Icon";
 
 export type CourseFile = { _id: string; name: string; section: string; kind: string; size: number; url: string };
 
-const TYPE: Record<string, string> = { pdf: "PDF", doc: "Word document", image: "Picture", audio: "Audio" };
+const TYPE: Record<string, string> = { pdf: "PDF", doc: "Word document", slides: "PowerPoint", sheet: "Excel sheet", image: "Picture", audio: "Audio" };
 const sizeOf = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 /** PDFs and other files that come with a course. Without a link (not bought yet) they are only listed. */
