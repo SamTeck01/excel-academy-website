@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { fileUrl, useStore } from "@/lib/client";
 import { siteUrl } from "@/lib/hosts";
+import { ThemeButton } from "@/components/Theme";
 import { ConfirmEmail } from "@/components/app/ConfirmEmail";
 import { useApi, useNotifications } from "@/lib/useApi";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -158,6 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" aria-label="Search courses" />
           </form>
           <div className="portal__actions">
+            <ThemeButton className="portal__iconbtn" />
             <a href="/dashboard/notifications" className="portal__iconbtn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
               <Icon d={I.bell} />
               {unread > 0 && <b className="portal__dot" />}

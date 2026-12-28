@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/client";
 import { dashUrl } from "@/lib/hosts";
 import { Icon } from "@/components/Icon";
+import { ThemeButton } from "@/components/Theme";
 import { MENU_BODIES, NAV_LINKS as LINKS, TUTOR_URL } from "@/lib/site";
 
 export function Navbar() {
@@ -72,6 +73,7 @@ export function Navbar() {
           </nav>
 
           <div className="nv__actions">
+            <ThemeButton className="ds-icon-btn" />
             {cartBtn}
             {student ? (
               <a href={dashUrl("/dashboard")} className="nv__pill nv__desk">My dashboard</a>

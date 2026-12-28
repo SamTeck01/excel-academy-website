@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, auth, authError, changeEmail, changePassword, fileUrl, profileRef, readProfile, setDoc, updateProfile, useStore } from "@/lib/client";
 import { naira } from "@/lib/catalogue";
 import { siteUrl } from "@/lib/hosts";
+import { ThemePick } from "@/components/Theme";
 import { useApi } from "@/lib/useApi";
 import { ErrorBox, PageHead, Skeleton } from "@/components/app/ui";
 
@@ -127,6 +128,11 @@ export default function AccountPage() {
             <p className="rf-note">An account can be used on one phone and in one browser at a time.</p>
             <button type="button" className="pill-btn" onClick={async () => { await logout(); location.href = siteUrl("/"); }}>Log out</button>
             <p className="rf-note"><a href="/delete-account">Delete my account</a></p>
+          </section>
+
+          <section className="rf-card">
+            <h2 className="ex-left">Appearance</h2>
+            <ThemePick />
           </section>
 
           <section className="rf-card" id="payments">

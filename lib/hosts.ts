@@ -17,7 +17,8 @@ export const onDashboard = () => host() === `dashboard.${ROOT}`;
 export const dashUrl = (path: string) => (onWebsite() ? DASH + path : path);
 export const siteUrl = (path: string) => (onDashboard() ? SITE + path : path);
 
-const scope = () => (host().endsWith(ROOT) ? `; domain=.${ROOT}` : "");
+/** Makes a cookie work on both addresses. */
+export const scope = () => (host().endsWith(ROOT) ? `; domain=.${ROOT}` : "");
 
 export function rememberStudent(name: string) {
   document.cookie = `${COOKIE}=${encodeURIComponent(name || "Student")}; path=/; max-age=${60 * 60 * 24 * 30}; samesite=lax${scope()}${location.protocol === "https:" ? "; secure" : ""}`;

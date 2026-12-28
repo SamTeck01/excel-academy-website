@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./theme.css";
 import "./styles.css";
 import "./pages.css";
 import "./motion.css";
@@ -12,6 +13,7 @@ import "./home.css";
 import "./pages2.css";
 import "./dash.css";
 import "./catchup.css";
+import { themeScript } from "@/lib/theme";
 import { StoreProvider } from "@/lib/client";
 import { AuthDialog, CartDrawer } from "@/components/Shell";
 
@@ -28,8 +30,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 /** Shared by the public site and the student app: fonts, account, cart, sign-in dialog. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

@@ -26,7 +26,7 @@ export async function changeEmail(email: string, password: string) {
   await verifyBeforeUpdateEmail(auth.currentUser!, email);
 }
 /** Files the API hosts, through this domain: its own address is blocked on some networks. */
-export const fileUrl = (url: string) => url.replace(/^https:\/\/excel-academy-api-deic\.onrender\.com\/api\//, "/api/");
+export const fileUrl = (url: string) => url.replace(/^https?:\/\/(?:[a-z0-9-]+\.onrender\.com|(?:[a-z0-9-]+\.)?excelacademyonline\.com)(?=\/api\/)/i, "");
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { API, type Course } from "./catalogue";
 import { dashUrl, forgetStudent, onWebsite, rememberStudent, rememberedStudent } from "./hosts";

@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { clock } from "@/lib/resume";
 import { Icon } from "@/components/Icon";
 
@@ -10,8 +10,10 @@ export const timeOf = (t: number | string) => new Date(t).toLocaleTimeString("en
 
 /** A photo or PDF in a message. */
 export function Attached({ url, kind, name }: { url: string; kind: string; name?: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return <p className="tc-bad"><span>This photo did not load.</span><button type="button" onClick={() => setBad(false)}>Try again</button></p>;
   return kind === "image"
-    ? <a className="tc-pic" href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={name || "Photo"} loading="lazy" /></a>
+    ? <a className="tc-pic" href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={name || "Photo"} loading="lazy" onError={() => setBad(true)} /></a>
     : <a className="tc-file" href={url} target="_blank" rel="noopener noreferrer"><Icon name="file" size={18} /> {name || "PDF"}</a>;
 }
 export type Ready = { data: string; name: string; url: string };

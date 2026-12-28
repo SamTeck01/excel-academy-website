@@ -12,7 +12,7 @@
   aspect-ratio: 1424 / 476;
   object-fit: cover;
   border-radius: 15px;
-  background: #e5f8f2;
+  background: var(--bg-e5f8f2);
   box-shadow: 0 20px 0 #00b67a;
   margin-bottom: 20px;
 }
@@ -24,7 +24,7 @@
 .staff__inner { display: grid; gap: 28px; justify-items: center; text-align: center; }
 .staff__photo {
   width: min(240px, 70vw); aspect-ratio: 1; height: auto;
-  border-radius: 50%; object-fit: cover; background: #e5f8f2;
+  border-radius: 50%; object-fit: cover; background: var(--bg-e5f8f2);
 }
 .staff__quote {
   font-size: clamp(24px, 3.7vw, 56px);
@@ -48,7 +48,7 @@
 .values__item + .values__item { border-top: 1px solid var(--line-2); }
 .values__item .container { padding-block: 24px; }
 .values__item dt { font-size: 20px; line-height: 1.3; font-weight: 600; margin-bottom: 10px; }
-.values__item dd { font-size: 16px; line-height: 1.4; font-weight: 600; color: #808080; }
+.values__item dd { font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--tx-808080); }
 @media (min-width: 900px) {
   .values__title { margin-bottom: 44px; }
   .values__item .container { padding-block: 32px 46px; }
@@ -68,10 +68,10 @@
 
 .contact-details { margin-top: 32px; max-width: 545px; }
 .contact-details li { display: flex; gap: 15px; padding-block: 18px; }
-.contact-details li + li { border-top: 1px solid #e7e7e7; }
+.contact-details li + li { border-top: 1px solid var(--ln-e7e7e7); }
 .contact-details li:first-child { padding-top: 0; }
 .contact-details svg { width: 16px; height: 16px; flex-shrink: 0; fill: var(--ink); margin-top: 2px; }
-.contact-details span { display: block; font-size: 14px; line-height: 21px; font-weight: 500; color: #808080; }
+.contact-details span { display: block; font-size: 14px; line-height: 21px; font-weight: 500; color: var(--tx-808080); }
 .contact-details strong { display: block; margin-top: 5px; font-size: 16px; line-height: 1.6; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .contact-details a:hover strong { color: var(--orange); }
 
@@ -79,7 +79,7 @@
 .contact-page__form h2 { font-size: 22px; line-height: 1.3; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
 .field textarea {
   display: block; width: 100%; height: 120px; min-height: 96px; resize: vertical;
-  padding: 12px; border-radius: 10px; border: 1px solid #ddd; background: var(--soft);
+  padding: 12px; border-radius: 10px; border: 1px solid var(--ln-dddddd); background: var(--soft);
   font: 500 12px/24px var(--font); color: var(--black);
 }
 .field textarea:focus { border-color: var(--orange); outline: none; box-shadow: 0 0 0 3px rgba(245, 134, 52, .35); }
@@ -87,8 +87,8 @@
 .field--area .field__ph { top: 12px; transform: none; line-height: 24px; }
 .field textarea:not(:placeholder-shown) + .field__ph { display: none; }
 .contact-page .contact__status { text-align: left; }
-.contact-page .contact__status.is-error { color: #c62828; }
-.contact-page .contact__status.is-success { color: #2e7d32; }
+.contact-page .contact__status.is-error { color: var(--tx-c62828); }
+.contact-page .contact__status.is-success { color: var(--tx-2e7d32); }
 .contact-page .btn--submit { justify-self: start; }
 
 @media (min-width: 900px) {
@@ -119,7 +119,7 @@
 .pd-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
   padding: 28px 24px;
-  border: 1px solid var(--line); border-radius: 20px; background: #fff;
+  border: 1px solid var(--line); border-radius: 20px; background: var(--bg-ffffff);
 }
 .pd-card h3 { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.2; font-weight: 600; }
 .pd-card p { font-size: clamp(14px, 1.2vw, 18px); line-height: 1.5; font-weight: 500; color: var(--muted); }
@@ -158,7 +158,7 @@
 @media (min-width: 1100px) { .blog-grid { grid-template-columns: repeat(3, 1fr); } }
 .blog-card {
   display: flex; flex-direction: column; gap: 12px;
-  padding: 28px 24px; border: 1px solid var(--line); border-radius: 24px; background: #fff;
+  padding: 28px 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--bg-ffffff);
   transition: box-shadow .2s, transform .2s;
 }
 .blog-card:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, .06); transform: translateY(-2px); }
