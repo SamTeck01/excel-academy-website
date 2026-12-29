@@ -216,6 +216,7 @@
 .cd2__card { background: var(--bg-ffffff); border-radius: 20px; padding: clamp(20px, 2.6vw, 28px); display: grid; gap: 12px; }
 .cd2__card h2 { font-size: 22px; font-weight: 400; letter-spacing: -0.03em; }
 .cd2__card p { margin: 0; color: var(--ink-2); line-height: 1.7; }
+.cd2__preview { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; }
 .cd2__inc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cd2__inc li { display: flex; align-items: center; gap: 12px; font-size: 15px; }
 .cd2__inc span { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-fff3e8); color: var(--tx-c25e14); display: grid; place-items: center; flex: none; }

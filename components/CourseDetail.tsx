@@ -6,7 +6,7 @@ import { CourseTabs, type Lesson, type Review } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
 import { CourseImage } from "@/components/site/CourseCard";
 
-export type Detail = Course & { lessons: Lesson[]; materials?: CourseFile[] };
+export type Detail = Course & { lessons: Lesson[]; materials?: CourseFile[]; previewVideo?: string };
 
 export async function loadCourse(id: string) {
   const [d, r] = await Promise.all([
@@ -58,6 +58,12 @@ export function CourseDetail({ c, reviews, inApp }: { c: Detail; reviews: Review
 
       <div className={inApp ? "cd2__wrap cd2__grid" : "ds-container cd2__grid"}>
         <div className="cd2__main">
+          {c.previewVideo && (
+            <section className="cd2__card">
+              <h2>Watch a free preview</h2>
+              <video className="cd2__preview" src={c.previewVideo} controls playsInline preload="metadata" controlsList="nodownload" aria-label={`Preview of ${c.title}`} />
+            </section>
+          )}
           <section className="cd2__card">
             <h2>What&apos;s included</h2>
             <ul className="cd2__inc">{includes.map(([i, t]) => <li key={t}><span><Icon name={i} size={18} /></span>{t}</li>)}</ul>
