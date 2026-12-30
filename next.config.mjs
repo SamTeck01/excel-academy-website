@@ -12,6 +12,18 @@ export default {
       { source: "/iphone", destination: "/iphone/index.html" },
     ];
   },
+  // The app file must reach the phone as an app, not a zip.
+  async headers() {
+    return [
+      {
+        source: "/download/:file(.*\\.apk)",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: "attachment" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/:page(index|about|contact|blog|terms|privacy-policy|courses).html", destination: "/:page", permanent: true },

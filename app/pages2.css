@@ -340,3 +340,24 @@
 .mats__text small { color: var(--ink-2); font-size: 13px; }
 .cd2__card .mats { padding: 0; }
 @media (max-width: 640px) { .lp2 .mats { margin-inline: 12px; } }
+
+/* Get the app */
+.pg-app__get { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; }
+.pg-app__get small { font-size: 14px; color: var(--ink-2, var(--ink)); }
+.pg-app__phone { position: relative; z-index: 2; width: min(280px, 70%); margin-inline: auto; padding: 8px; border-radius: 40px; background: #1d1d1f; }
+.pg-app__phone img { display: block; width: 100%; height: auto; border-radius: 32px; }
+.pg-steps { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.pg-steps strong { display: block; font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+.pg-steps p { margin: 0; line-height: 1.55; }
+.pg-steps a, .pg-steps + p a { text-decoration: underline; }
+@media (max-width: 800px) { .pg-steps { grid-template-columns: 1fr; gap: 22px; } }
+
+/* Very small phones: the header buttons must not push the menu off the screen. */
+@media (max-width: 359px) {
+  .nv__actions { gap: 4px; }
+  .nv__actions .ds-icon-btn { width: 36px; height: 36px; }
+  .nv__logo { font-size: 17px; gap: 6px; }
+}
+/* Small laptops: seven links don't fit. Blog and Teach with us are in the footer too. */
+.nv__link { white-space: nowrap; }
+@media (max-width: 1199px) { .nv__links > a[href="/blog"], .nv__links > a[href^="https://wa.me"] { display: none; } }

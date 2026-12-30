@@ -20,7 +20,15 @@ export const NAV_LINKS = [
   ["/about", "About"],
   ["/blog", "Blog"],
   ["/contact", "Contact"],
+  ["/app", "Get the app"],
 ] as const;
+
+/** The Android app, until it is on Google Play. New version: add its files to public/download and change this. */
+export const ANDROID_APP = {
+  file: "/download/excel-academy-7.apk",
+  size: "25 MB",
+  older: "/download/excel-academy-7-older-phones.apk",
+};
 export const TUTOR_URL = "https://wa.me/2348094579949?text=Hello%20Excel%20Academy%2C%20I%27d%20like%20to%20become%20a%20tutor.";
 
 

@@ -95,6 +95,13 @@ export default async function Page() {
             </div>
           </div>
 
+          <div className="lp-promo" data-reveal>
+            <h3>Take your lessons with you on the Android app</h3>
+            <div className="lp-promo__btns">
+              <a href="/app" className="pill pill--dark">Get the app</a>
+            </div>
+          </div>
+
           <WordReveal className="lp-h3" text="Prepare for your exam body fast" accentFrom={5} />
           <ExamCarousel exams={exams} />
         </div>

@@ -8,7 +8,7 @@ import { ConfirmEmail } from "@/components/app/ConfirmEmail";
 import { useApi, useNotifications } from "@/lib/useApi";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
-  Award01Icon, BookOpen01Icon, BubbleChatIcon, Calendar03Icon, Certificate01Icon, UserGroupIcon, Wallet01Icon, CustomerSupportIcon, Globe02Icon, Home01Icon, Logout01Icon, Menu01Icon, Notification03Icon, Search01Icon, ShoppingBag02Icon, Task01Icon, UserIcon,
+  Award01Icon, BookOpen01Icon, BubbleChatIcon, Calendar03Icon, Certificate01Icon, UserGroupIcon, Wallet01Icon, CustomerSupportIcon, Globe02Icon, Home01Icon, Logout01Icon, Menu01Icon, Notification03Icon, Search01Icon, ShoppingBag02Icon, SmartPhone01Icon, Task01Icon, UserIcon,
 } from "@hugeicons/core-free-icons";
 
 type Item = { href: string; label: string; icon: IconSvgElement; match?: (p: string) => boolean };
@@ -31,6 +31,7 @@ const I = {
   cart: ShoppingBag02Icon,
   logout: Logout01Icon,
   site: Globe02Icon,
+  phone: SmartPhone01Icon,
 };
 const Icon = ({ d }: { d: IconSvgElement }) => <HugeiconsIcon icon={d} size={20} strokeWidth={1.6} aria-hidden="true" />;
 
@@ -142,6 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="portal__side-foot">
+          <a href={siteUrl("/app")}><Icon d={I.phone} /><span>Get the Android app</span></a>
           <a href={siteUrl("/")}><Icon d={I.site} /><span>Excel Academy website</span></a>
           <button type="button" onClick={async () => { await logout(); location.href = siteUrl("/"); }}>
             <Icon d={I.logout} /><span>Log out</span>
@@ -204,6 +206,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {n.href === "/dashboard/chat" && replies > 0 && <b>{replies}</b>}
               </a>
             ))}
+            <a href={siteUrl("/app")}><Icon d={I.phone} /><span>Get the Android app</span></a>
             <a href={siteUrl("/")}><Icon d={I.site} /><span>Back to website</span></a>
             <button type="button" className="is-danger" onClick={async () => { await logout(); location.href = siteUrl("/"); }}>
               <Icon d={I.logout} /><span>Log out</span>

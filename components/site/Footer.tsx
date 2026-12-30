@@ -48,6 +48,7 @@ export function Footer() {
             <h4>Support</h4>
             <ul>
               <li><a href="/contact">Contact us</a></li>
+              <li><a href="/app">Get the Android app</a></li>
               <li><a href="/#faq">FAQ</a></li>
               <li><a href="tel:+2348094579949">+234 809 457 9949</a></li>
               <li><a href="mailto:info@excelacademyonline.com">info@excelacademyonline.com</a></li>
